@@ -17,3 +17,9 @@ last_victim_moved = 2026-11-21 16:07:10
 
 # optional: devices to leave out of the evaluation (comma separated)
 # exclude = D7
+
+# optional: the traces of this experiment are used only for testing, never for calibration
+# use = test
+
+# optional: devices that had left before the attack started; the log is then also replayed without them
+# left_before_attack = D4

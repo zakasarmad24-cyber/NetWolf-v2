@@ -1,37 +1,37 @@
 method,crowd_size,TPR,FPR,F1,median_delay_s
-"NetWolf v2",2,0.500,0.063,0.625,38.4
-"NetWolf v2",3,0.767,0.126,0.780,39.8
-"NetWolf v2",5,0.950,0.032,0.950,37.8
-"NetWolf v2",8,0.950,0.032,0.950,39.5
-"NetWolf v2",15,1.000,0.021,0.984,30.8
-"NetWolf v2",30,1.000,0.021,0.984,29.5
-"B1 connection count",2,0.217,0.221,0.277,220.2
-"B1 connection count",3,0.350,0.253,0.400,121.2
-"B1 connection count",5,0.617,0.421,0.540,129.2
-"B1 connection count",8,0.917,0.474,0.687,50.7
-"B1 connection count",15,1.000,0.695,0.645,-1.6
-"B1 connection count",30,1.000,0.947,0.571,-21.9
-"B2 destination count",2,0.100,0.011,0.179,84.6
-"B2 destination count",3,0.183,0.000,0.310,60.8
-"B2 destination count",5,0.567,0.011,0.716,62.7
-"B2 destination count",8,0.867,0.011,0.920,18.6
-"B2 destination count",15,1.000,0.011,0.992,-1.5
-"B2 destination count",30,1.000,0.000,1.000,-21.3
-"B3 TTL forwarding only",2,0.950,0.147,0.870,146.4
-"B3 TTL forwarding only",3,0.983,0.168,0.874,77.6
-"B3 TTL forwarding only",5,1.000,0.168,0.882,23.5
-"B3 TTL forwarding only",8,1.000,0.189,0.870,6.3
-"B3 TTL forwarding only",15,1.000,0.253,0.833,-18.7
-"B3 TTL forwarding only",30,1.000,0.274,0.822,-26.7
-"B4 concentration ratio (previous NetWolf)",2,0.867,0.684,0.588,79.5
-"B4 concentration ratio (previous NetWolf)",3,0.900,0.716,0.593,22.2
-"B4 concentration ratio (previous NetWolf)",5,1.000,0.884,0.588,2.5
-"B4 concentration ratio (previous NetWolf)",8,1.000,0.989,0.561,-17.0
-"B4 concentration ratio (previous NetWolf)",15,1.000,1.000,0.558,-32.4
-"B4 concentration ratio (previous NetWolf)",30,1.000,1.000,0.558,-35.9
-"B5 isolation forest",2,0.033,0.011,0.063,236.5
-"B5 isolation forest",3,0.067,0.000,0.125,228.8
-"B5 isolation forest",5,0.450,0.011,0.614,130.2
-"B5 isolation forest",8,0.667,0.000,0.800,116.2
-"B5 isolation forest",15,0.983,0.000,0.992,39.0
-"B5 isolation forest",30,1.000,0.000,1.000,0.2
+"NetWolf v2",2,0.917,0.074,0.902,16.4
+"NetWolf v2",3,0.983,0.168,0.874,20.3
+"NetWolf v2",5,1.000,0.116,0.916,37.3
+"NetWolf v2",8,1.000,0.063,0.952,35.9
+"NetWolf v2",15,1.000,0.074,0.945,30.8
+"NetWolf v2",30,0.983,0.042,0.959,29.4
+"B1 connection count",2,0.383,0.379,0.387,113.7
+"B1 connection count",3,0.500,0.400,0.469,103.7
+"B1 connection count",5,0.750,0.663,0.536,79.2
+"B1 connection count",8,0.933,0.674,0.622,26.9
+"B1 connection count",15,1.000,0.895,0.585,-8.3
+"B1 connection count",30,1.000,0.989,0.561,-20.7
+"B2 destination count",2,0.217,0.074,0.325,96.2
+"B2 destination count",3,0.433,0.095,0.547,117.1
+"B2 destination count",5,0.750,0.126,0.769,17.8
+"B2 destination count",8,0.983,0.295,0.803,8.9
+"B2 destination count",15,1.000,0.400,0.759,-18.0
+"B2 destination count",30,1.000,0.611,0.674,-27.8
+"B3 TTL forwarding only",2,0.833,0.168,0.794,148.9
+"B3 TTL forwarding only",3,0.983,0.168,0.874,70.4
+"B3 TTL forwarding only",5,1.000,0.147,0.896,25.9
+"B3 TTL forwarding only",8,1.000,0.168,0.882,5.0
+"B3 TTL forwarding only",15,1.000,0.168,0.882,-22.1
+"B3 TTL forwarding only",30,1.000,0.221,0.851,-26.3
+"B4 concentration ratio (previous NetWolf)",2,0.800,0.800,0.522,31.6
+"B4 concentration ratio (previous NetWolf)",3,0.933,0.895,0.557,16.8
+"B4 concentration ratio (previous NetWolf)",5,1.000,0.968,0.566,-1.8
+"B4 concentration ratio (previous NetWolf)",8,1.000,1.000,0.558,-11.5
+"B4 concentration ratio (previous NetWolf)",15,1.000,1.000,0.558,-30.0
+"B4 concentration ratio (previous NetWolf)",30,1.000,1.000,0.558,-29.2
+"B5 isolation forest",2,0.300,0.063,0.429,128.9
+"B5 isolation forest",3,0.450,0.032,0.600,139.3
+"B5 isolation forest",5,0.717,0.042,0.804,79.2
+"B5 isolation forest",8,0.917,0.084,0.894,30.8
+"B5 isolation forest",15,1.000,0.032,0.976,-2.8
+"B5 isolation forest",30,1.000,0.063,0.952,-16.5

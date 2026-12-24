@@ -20,6 +20,10 @@ project(NetWolfV2
 #    - Runs the real engine on simulated devices; no capture, no Windows
 #      APIs, so engine changes can be tested on any platform.
 #
+# 3. NetWolfV2Eval  (evaluation program)
+#    - src/eval_main.cpp
+#    - Turns the experiment logs into the numbers of the paper.
+#
 # Architecture:
 # Core Engine remains separate.
 # The GUI consumes the engine through app/controller layers.
@@ -108,6 +112,31 @@ target_link_libraries(NetWolfV2Core
 )
 
 # ------------------------------------------------
+# Evaluation program
+# ------------------------------------------------
+
+find_package(Threads REQUIRED)
+
+add_executable(NetWolfV2Eval
+    src/eval_main.cpp
+)
+
+target_link_libraries(NetWolfV2Eval
+    PRIVATE
+        NetWolfV2Headers
+        NetWolfV2Npcap
+        Threads::Threads
+)
+
+if (WIN32)
+    target_link_libraries(NetWolfV2Eval
+        PRIVATE
+            iphlpapi
+            ws2_32
+    )
+endif()
+
+# ------------------------------------------------
 # GUI executable
 # ------------------------------------------------
 
@@ -170,6 +199,12 @@ if (MSVC)
             /permissive-
     )
 
+    target_compile_options(NetWolfV2Eval
+        PRIVATE
+            /W4
+            /permissive-
+    )
+
     target_compile_options(NetWolfV2Gui
         PRIVATE
             /W4
@@ -177,6 +212,13 @@ if (MSVC)
     )
 else()
     target_compile_options(NetWolfV2Core
+        PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+    )
+
+    target_compile_options(NetWolfV2Eval
         PRIVATE
             -Wall
             -Wextra
@@ -196,6 +238,10 @@ endif()
 # ------------------------------------------------
 
 set_target_properties(NetWolfV2Core PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+)
+
+set_target_properties(NetWolfV2Eval PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
 )
 

@@ -1,0 +1,22 @@
+session_model,crowd_size,scenarios,scenarios_with_collapse,collapses,false_alarms,FPR,device_hours
+"exponential, independent",all,720,332,1087,88,0.1222,2535.4
+"exponential, independent",2,120,120,500,22,0.1833,82.0
+"exponential, independent",3,120,111,412,36,0.3000,119.7
+"exponential, independent",5,120,64,135,20,0.1667,202.7
+"exponential, independent",8,120,24,27,7,0.0583,315.5
+"exponential, independent",15,120,10,10,3,0.0250,615.2
+"exponential, independent",30,120,3,3,0,0.0000,1200.2
+"generalized Pareto (shape 0.78), independent",all,720,442,1403,135,0.1875,1719.4
+"generalized Pareto (shape 0.78), independent",2,120,120,404,16,0.1333,56.3
+"generalized Pareto (shape 0.78), independent",3,120,119,491,35,0.2917,81.5
+"generalized Pareto (shape 0.78), independent",5,120,102,315,37,0.3083,138.5
+"generalized Pareto (shape 0.78), independent",8,120,72,161,33,0.2750,216.2
+"generalized Pareto (shape 0.78), independent",15,120,25,28,13,0.1083,413.3
+"generalized Pareto (shape 0.78), independent",30,120,4,4,1,0.0083,813.7
+"exponential, groups of 2-4",all,720,374,1100,80,0.1111,2599.4
+"exponential, groups of 2-4",2,120,120,517,10,0.0833,73.5
+"exponential, groups of 2-4",3,120,116,349,31,0.2583,120.1
+"exponential, groups of 2-4",5,120,79,165,16,0.1333,201.7
+"exponential, groups of 2-4",8,120,42,52,16,0.1333,328.6
+"exponential, groups of 2-4",15,120,13,13,6,0.0500,648.7
+"exponential, groups of 2-4",30,120,4,4,1,0.0083,1226.9

@@ -1,0 +1,47 @@
+time,elapsed_s,event,details
+2026-12-24 18:29:25.863,0.0,log_started,Experiment log started
+2026-12-24 18:29:25.868,0.0,evil_twin,Packet capture restarted: Evil Twin memory restarted.
+2026-12-24 18:29:35.058,9.2,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:29:39.145,13.3,device_joined,D2 (type unknown) state Normal
+2026-12-24 18:29:42.217,16.4,device_joined,D3 (Android) state Normal
+2026-12-24 18:29:44.263,18.4,device_left,D2 (was Normal)
+2026-12-24 18:30:10.819,45.0,device_left,D1 (was Normal)
+2026-12-24 18:30:10.819,45.0,evil_twin,"COLLAPSE: 2 of 3 devices vanished within 28 s; 1 remain. Baseline per person: 1.0 destinations, 1.0 connections."
+2026-12-24 18:30:16.952,51.1,device_joined,D2 (type unknown) state Normal
+2026-12-24 18:30:18.995,53.1,device_joined,D4 (Apple (by name)) state Normal
+2026-12-24 18:30:18.995,53.1,evil_twin,"Candidate D4 carries ~3.0 people's activity but no fingerprint confirms it yet (no forwarding, overlap 0%)."
+2026-12-24 18:30:22.064,56.2,device_left,D2 (was Normal)
+2026-12-24 18:30:34.335,68.5,evil_twin,"Candidate D3 carries ~3.0 people's activity but no fingerprint confirms it yet (no forwarding, overlap 0%)."
+2026-12-24 18:31:23.220,117.4,device_left,D4 (was Normal)
+2026-12-24 18:31:26.278,120.4,device_joined,D2 (type unknown) state Normal
+2026-12-24 18:31:31.401,125.5,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:31:31.401,125.5,device_left,D2 (was Normal)
+2026-12-24 18:31:31.401,125.5,evil_twin,"Candidate D1 carries ~8.0 people's activity but no fingerprint confirms it yet (no forwarding, overlap 0%)."
+2026-12-24 18:31:33.436,127.6,state_changed,D1: Normal -> Heavy
+2026-12-24 18:31:44.678,138.8,state_changed,D1: Heavy -> Normal
+2026-12-24 18:31:48.763,142.9,state_changed,D1: Normal -> Heavy
+2026-12-24 18:32:11.223,165.4,device_joined,D4 (Apple (by name)) state Normal
+2026-12-24 18:32:24.509,178.6,state_changed,D1: Heavy -> Normal
+2026-12-24 18:33:00.243,214.4,device_left,D4 (was Normal)
+2026-12-24 18:33:04.334,218.5,device_joined,D4 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:33:14.564,228.7,device_left,D4 (was Normal)
+2026-12-24 18:33:28.878,243.0,device_joined,D4 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:34:12.746,286.9,evil_twin,Collapse window ended: no device carried the vanished devices' activity (no alert).
+2026-12-24 18:34:14.794,288.9,device_left,D4 (was Normal)
+2026-12-24 18:34:42.305,316.4,device_left,D1 (was Normal)
+2026-12-24 18:34:42.305,316.4,evil_twin,"COLLAPSE: 2 of 3 devices vanished within 150 s; 1 remain. Baseline per person: 2.0 destinations, 2.5 connections."
+2026-12-24 18:34:46.393,320.5,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:35:05.824,340.0,forwarding_detected,D3 forwards traffic of other devices
+2026-12-24 18:35:07.868,342.0,state_changed,D3: Normal -> Redflag
+2026-12-24 18:35:07.868,342.0,evil_twin,"ALERT: Evil Twin suspect D3 (D3). (1) Crowd: 3 devices were connected (1 Apple (iOS / macOS), 1 Apple D4 (iOS) vanished). (2) Collapse: 2 of 3 vanished 25 s ago. (3) Takeover by D3: vanished devices found behind it: D4 (6 Apple connection starts appeared behind it), D1 (6 Apple connection starts appeared behind it); it carries ~10.8 people's activity (5 destinations vs 2.0 per person; 27 connections vs 2.5 per person). Fingerprints: forwards traffic of other devices (6 connections with decreased TTL, 6 since the crowd peak) from Apple; 20% of its destinations are new for it and were used by the vanished devices."
+2026-12-24 18:35:34.453,368.6,device_left,D1 (was Normal)
+2026-12-24 18:36:43.923,438.1,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:36:55.128,449.3,device_left,D1 (was Normal)
+2026-12-24 18:36:56.151,450.3,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:37:01.271,455.4,device_left,D1 (was Normal)
+2026-12-24 18:37:08.413,462.6,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:37:14.523,468.7,device_left,D1 (was Normal)
+2026-12-24 18:37:33.962,488.1,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:37:39.073,493.2,device_left,D1 (was Normal)
+2026-12-24 18:38:44.456,558.6,evil_twin,"COLLAPSE: 1 of 2 devices vanished within 120 s; 1 remain. Baseline per person: 2.0 destinations, 3.0 connections."
+2026-12-24 18:40:04.150,638.3,log_stopped,Experiment log stopped

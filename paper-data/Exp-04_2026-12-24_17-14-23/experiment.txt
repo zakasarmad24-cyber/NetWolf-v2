@@ -1,0 +1,8 @@
+type = attack
+relay = D5
+# Times from the log: the last packet that the first and the last victim sent to the
+# legitimate access point (final departure event before the alert minus 45 s).
+attack_start = 2026-12-24 17:30:00.888
+last_victim_moved = 2026-12-24 17:30:41.734
+# recorded after the calibration data: used only for testing
+use = test

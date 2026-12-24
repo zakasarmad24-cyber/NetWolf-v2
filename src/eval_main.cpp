@@ -14,10 +14,16 @@
 //   3. Sensitivity of the result to alpha, rho, W_c and the flow idle
 //      time (Fig. 5b), and the calibration statistics used to justify
 //      the thresholds.
+//   4. Dependence of the result on the source data (--bootstrap <n>):
+//      cluster bootstrap over the source traces and over the experiments
+//      (95% confidence intervals), every trace and every experiment left
+//      out once, test traces of each day alone, and natural churn with
+//      other session-length models.
 //
 // Usage (PowerShell, in the project folder):
 //   .\build-x64\bin\NetWolfV2Eval.exe "D:\NetWolf Experiments"
 //   options: --out <folder> --scale <0.2..5> --seed <n> --no-sensitivity
+//            --bootstrap <replicates> --threads <n>
 //
 // Input: a folder that contains the experiment folders (Exp-01, ...).
 // Each experiment folder holds data\devices.csv, data\summary.csv,
@@ -28,6 +34,8 @@
 //   attack_start = 2026-11-21 16:05:00
 //   last_victim_moved = 2026-11-21 16:07:10
 //   exclude = D7             (optional: devices to leave out)
+//   use = test               (optional: its traces never enter the calibration)
+//   left_before_attack = D4  (optional: the log is also replayed without them)
 //
 // Everything is deterministic: the same data and seed give the same
 // numbers on every computer.
@@ -40,6 +48,8 @@
 #include <netwolf/live/live_connection_tracker.hpp>
 
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -47,6 +57,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -54,6 +65,8 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <thread>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -84,6 +97,14 @@ namespace ev {
         double uni(double a, double b) { return a + (b - a) * uni(); }
         int below(int n) { return n <= 0 ? 0 : static_cast<int>(uni() * n) % n; }
         double expo(double mean) { return -mean * std::log(1.0 - uni()); }
+
+        // Generalized Pareto with the given mean; shape 0.78 was measured for
+        // user sessions in a public WLAN (Balachandran et al., 2002).
+        double pareto(double mean, double shape = 0.78)
+        {
+            const double scale = mean * (1.0 - shape);
+            return scale / shape * (std::pow(1.0 - uni(), -shape) - 1.0);
+        }
     };
 
     // ------------------------------------------------------------ text helpers
@@ -240,6 +261,7 @@ namespace ev {
     {
         std::map<std::string, int> id;
         std::vector<std::string> name;
+        std::vector<std::string> code;     // short stand-in: the decision only compares names
 
         int get(const std::string& s)
         {
@@ -248,6 +270,7 @@ namespace ev {
             const int k = static_cast<int>(name.size());
             id[s] = k;
             name.push_back(s);
+            code.push_back("d" + std::to_string(k));
             return k;
         }
     };
@@ -303,6 +326,8 @@ namespace ev {
         double attackStart = kNaN;
         double lastMoved = kNaN;
         std::set<std::string> exclude;
+        bool testOnly = false;      // its traces never enter the calibration pool
+        std::set<std::string> leftBefore;   // devices that had left before the attack
     };
 
     struct DeviceRows
@@ -321,6 +346,8 @@ namespace ev {
         std::map<std::string, DeviceRows> devices;
         double tStart = kNaN;
         double tEnd = kNaN;
+        double logStarted = kNaN;       // from events.csv
+        double logStopped = kNaN;
         size_t crowdPeak = 0;
         size_t collapses = 0;
         size_t rows = 0;
@@ -356,6 +383,13 @@ namespace ev {
                 else if (key == "relay") label.relay = value;
                 else if (key == "attack_start") parseTime(value, label.attackStart);
                 else if (key == "last_victim_moved") parseTime(value, label.lastMoved);
+                else if (key == "use") label.testOnly = lower(value) == "test";
+                else if (key == "left_before_attack")
+                {
+                    std::stringstream ss(value);
+                    std::string item;
+                    while (std::getline(ss, item, ',')) if (!trim(item).empty()) label.leftBefore.insert(trim(item));
+                }
                 else if (key == "exclude")
                 {
                     std::stringstream ss(value);
@@ -391,7 +425,12 @@ namespace ev {
             if (alias.empty()) continue;
 
             DeviceRows& dev = exp.devices[alias];
-            if (dev.type.empty()) dev.type = devices.get(row, "type");
+
+            // A device is shown as "Detecting..." until the tool has identified
+            // it. The trace keeps the first type that names an OS family;
+            // taking the first row lost the OS evidence of most traces.
+            const std::string typeNow = devices.get(row, "type");
+            if (dev.type.empty() || (family(dev.type).empty() && !family(typeNow).empty())) dev.type = typeNow;
 
             Snap s;
             s.conns = std::atoi(devices.get(row, "connections").c_str());
@@ -442,6 +481,8 @@ namespace ev {
 
                 double t = 0.0;
                 if (!parseTime(events.get(row, "time"), t)) continue;
+                if (event == "log_started" && std::isnan(exp.logStarted)) exp.logStarted = t;
+                if (event == "log_stopped") exp.logStopped = t;
                 const std::string alias = details.substr(0, details.find(' '));
 
                 if (event == "forwarding_detected" && alias == exp.label.relay) forwardingOfRelay.emplace_back(t, alias);
@@ -638,6 +679,34 @@ namespace ev {
                  static_cast<double>(behind) };
     }
 
+    // Same value as forest.score(features(...)), remembered per thread: the
+    // same counts repeat for many seconds, and the 100 trees are the slowest step.
+    double forestScore(const IsolationForest& forest, int conns, size_t dests, int gmax, int syns, size_t behind)
+    {
+        using Key = std::array<int, 5>;
+        struct Hash
+        {
+            size_t operator()(const Key& k) const
+            {
+                uint64_t h = 1469598103934665603ull;
+                for (int v : k) { h ^= static_cast<uint32_t>(v); h *= 1099511628211ull; }
+                return static_cast<size_t>(h ^ (h >> 32));
+            }
+        };
+
+        thread_local const IsolationForest* owner = nullptr;
+        thread_local std::unordered_map<Key, double, Hash> known;
+        if (owner != &forest) { known.clear(); owner = &forest; }
+
+        const Key key{ conns, static_cast<int>(dests), gmax, syns, static_cast<int>(behind) };
+        const auto it = known.find(key);
+        if (it != known.end()) return it->second;
+
+        const double value = forest.score(features(conns, dests, gmax, syns, behind));
+        known.emplace(key, value);
+        return value;
+    }
+
     // ------------------------------------------------------------ scenarios
     enum class Kind { PosMember, PosNew, PosMemberTtl, PosNewTtl, NegChurn, NegDeparture, NegHeavy, NegTether, NegTunnel };
 
@@ -694,6 +763,11 @@ namespace ev {
     {
         double idleSeconds = 45.0;   // hotspot flow idle time (vanish delay)
         double maxMigration = 120.0; // victims move within [0, maxMigration] s
+
+        // Session lengths of the natural-churn scenarios. The mean is the same
+        // (20, 45 or 90 min) in all models.
+        enum Churn { Exponential = 0, Pareto, Groups };
+        int churn = Exponential;     // Groups: 2-4 people arrive and leave together
     };
 
     struct Pool
@@ -787,7 +861,39 @@ namespace ev {
                 sc.churnMean = means[rng.below(3)] * 60.0;
                 sc.end = sc.t0 + 900.0;
 
-                for (auto& a : sc.actors) a.leave = a.join + rng.expo(sc.churnMean) + linger(rng);
+                if (gen.churn == GenSettings::Groups)
+                {
+                    for (size_t i = 0; i < sc.actors.size(); )
+                    {
+                        const size_t size = 2 + static_cast<size_t>(rng.below(3));
+                        const double left = rng.expo(sc.churnMean);
+                        for (size_t k = 0; k < size && i < sc.actors.size(); ++k, ++i)
+                            sc.actors[i].leave = 30.0 + left + rng.uni(0.0, 30.0) + linger(rng);
+                    }
+
+                    // Groups of three on average keep the mean crowd size.
+                    const double groupRate = n / (3.0 * sc.churnMean);
+                    double when = rng.expo(1.0 / groupRate);
+                    while (when < sc.end)
+                    {
+                        const size_t size = 2 + static_cast<size_t>(rng.below(3));
+                        const double left = rng.expo(sc.churnMean);
+                        for (size_t k = 0; k < size; ++k)
+                        {
+                            Actor a = crowdActor(rng);
+                            a.join = when + rng.uni(0.0, 30.0);
+                            a.leave = when + 30.0 + left + rng.uni(0.0, 30.0) + linger(rng);
+                            sc.actors.push_back(a);
+                        }
+                        when += rng.expo(1.0 / groupRate);
+                    }
+                    break;
+                }
+
+                const bool pareto = gen.churn == GenSettings::Pareto;
+                auto stay = [&]() { return pareto ? rng.pareto(sc.churnMean) : rng.expo(sc.churnMean); };
+
+                for (auto& a : sc.actors) a.leave = a.join + stay() + linger(rng);
 
                 // Poisson arrivals keep the mean crowd size.
                 const double rate = n / sc.churnMean;
@@ -796,7 +902,7 @@ namespace ev {
                 {
                     Actor a = crowdActor(rng);
                     a.join = t;
-                    a.leave = t + rng.expo(sc.churnMean) + linger(rng);
+                    a.leave = t + stay() + linger(rng);
                     sc.actors.push_back(a);
                     t += rng.expo(1.0 / rate);
                 }
@@ -1044,6 +1150,9 @@ namespace ev {
         double alertOther = kNaN;     // first verdict on any other device
         double peopleAtAlert = kNaN;
         size_t collapses = 0;
+        int alertActor = -1;          // actor of the first alert of the scenario
+        std::string alertEvidence;    // "A", "B" or "A+B": which takeover test confirmed it
+        double alertOtherAfter = kNaN;  // attack scenario: first alert on a device other than the relay after the start
 
         Curve relay[MethodCount];
         Curve other[MethodCount];
@@ -1070,6 +1179,7 @@ namespace ev {
 
 
         const std::string relayId = sc.relay >= 0 ? "S" + std::to_string(sc.relay + 1) : std::string();
+        std::set<std::string> counted;      // devices whose alert was already seen
 
         for (double t = 0.0; t <= sc.end; t += 1.0)
         {
@@ -1092,7 +1202,7 @@ namespace ev {
                 lp.displayName = p.id;
                 lp.deviceType = p.type;
                 lp.connections = static_cast<size_t>(p.conns);
-                for (const auto& d : p.dests) lp.destinations.insert(g_names.name[static_cast<size_t>(d.first)]);
+                for (const auto& d : p.dests) lp.destinations.insert(g_names.code[static_cast<size_t>(d.first)]);
                 lp.forwarding = p.fwd;
                 lp.forwardedConnections = static_cast<size_t>(p.syns);
                 lp.platformsBehind.assign(p.behind.begin(), p.behind.end());
@@ -1110,7 +1220,25 @@ namespace ev {
 
             for (const auto& [ip, evidence] : status.verdicts)
             {
-                (void)evidence;
+                if (out.alertActor < 0)
+                {
+                    out.alertActor = std::atoi(ip.c_str() + 1) - 1;
+                    const auto found = status.followedDevices.find(ip);
+                    const auto people = status.estimatedUsers.find(ip);
+                    const auto score = status.decisionScore.find(ip);
+                    const double vanished = static_cast<double>(status.collapseVanished);
+                    const double reached = score != status.decisionScore.end() ? score->second + 1e-9 : 0.0;
+                    const double followed = found == status.followedDevices.end() ? 0.0 :
+                        found->second / std::max(1.0, nw.evilTwin.followFraction * vanished);
+                    const double carried = people == status.estimatedUsers.end() || vanished < 2.0 ? 0.0 :
+                        people->second / std::max(2.0, nw.evilTwin.aggregationFraction * vanished);
+                    const bool b = followed + 1e-9 >= 1.0 && reached >= followed;
+                    const bool a = carried + 1e-9 >= 1.0 && reached >= carried;
+                    out.alertEvidence = std::string(a ? "A" : "") + (a && b ? "+" : "") + (b ? "B" : "");
+                    if (evidence.empty()) out.alertEvidence += "?";
+                }
+                if (sc.positive && ip != relayId && t >= sc.t0 && counted.insert(ip).second && std::isnan(out.alertOtherAfter)) out.alertOtherAfter = t;
+                if (t < sc.t0) counted.insert(ip);
                 // Before the attack starts, any alert (even on the future relay) is false.
                 if (ip == relayId && t >= sc.t0)
                 {
@@ -1143,7 +1271,7 @@ namespace ev {
                     static_cast<double>(p.dests.size()),
                     static_cast<double>(p.syns),
                     p.conns >= 35 ? static_cast<double>(gmax) / p.conns : 0.0,
-                    forest != nullptr ? forest->score(features(p.conns, p.dests.size(), gmax, p.syns, p.behind.size())) : 0.0
+                    forest != nullptr ? forestScore(*forest, p.conns, p.dests.size(), gmax, p.syns, p.behind.size()) : 0.0
                 };
 
                 for (int m = 0; m < MethodCount; ++m)
@@ -1164,10 +1292,99 @@ namespace ev {
         return out;
     }
 
+    // ------------------------------------------------------------ replay of a real log
+    struct Replay
+    {
+        size_t crowdPeak = 0;
+        size_t collapsesBefore = 0;     // collapses before the attack started
+        std::string alerted;            // devices that raised an alert
+        double relayAlert = kNaN;       // time of the alert on the relay
+        size_t followed = 0;            // vanished devices found behind it at that moment
+    };
+
+    // Replays the per-second log of an experiment through the tool's own
+    // decision code, optionally without some of its devices. The log holds the
+    // total of the forwarded connection starts and the OS families seen behind
+    // a device, so every increase is credited to each family listed at that
+    // moment (exact when only one family is behind the relay).
+    Replay replayLog(const Experiment& exp, const std::set<std::string>& without)
+    {
+        std::map<double, std::vector<std::pair<std::string, const Snap*>>> steps;
+        for (const auto& [alias, dev] : exp.devices)
+            if (without.count(alias) == 0)
+                for (const auto& [t, snap] : dev.rows) steps[t].emplace_back(alias, &snap);
+
+        netwolf::live::LiveConnectionTrackerConfig cfg;
+        netwolf::live::LiveConnectionTracker tracker(cfg);
+        std::map<std::string, int> first, last;
+        std::map<std::string, std::map<std::string, size_t>> byFamily;
+        std::set<std::string> alerted;
+        Replay out;
+
+        for (const auto& [t, devices] : steps)
+        {
+            std::vector<netwolf::core::ObservedConnection> seen;
+            std::vector<netwolf::live::LiveDeviceProfile> input;
+
+            for (const auto& [alias, snap] : devices)
+            {
+                netwolf::core::ObservedConnection c;
+                c.deviceIp = alias;
+                c.remoteIp = "0.0.0.0";
+                seen.push_back(c);
+
+                netwolf::live::LiveDeviceProfile p;
+                p.deviceIp = alias;
+                p.displayName = alias;
+                p.deviceType = exp.devices.at(alias).type;
+                p.connections = static_cast<size_t>(snap->conns);
+                for (const auto& d : snap->dests) p.destinations.insert(g_names.code[static_cast<size_t>(d.first)]);
+
+                if (first.count(alias) == 0) { first[alias] = snap->syns; last[alias] = snap->syns; }
+                const int growth = std::max(0, snap->syns - last[alias]);
+                last[alias] = snap->syns;
+                if (growth > 0) for (const auto& b : snap->behind) byFamily[alias][b] += static_cast<size_t>(growth);
+
+                const int own = std::max(0, snap->syns - first[alias]);
+                p.forwarding = snap->fwd && own > 0;
+                p.forwardedConnections = static_cast<size_t>(own);
+                for (const auto& [f, n] : byFamily[alias]) { p.platformsBehind.push_back(f); p.forwardedByPlatform[f] = n; }
+                input.push_back(std::move(p));
+            }
+
+            tracker.update(seen, std::set<std::string>());
+            const auto status = tracker.evaluateEvilTwin(input, 1, std::chrono::system_clock::time_point(
+                std::chrono::duration_cast<std::chrono::system_clock::duration>(std::chrono::duration<double>(t))));
+
+            out.crowdPeak = std::max(out.crowdPeak, status.crowdPeak);
+            for (const auto& e : status.events)
+                if (e.rfind("COLLAPSE:", 0) == 0 && !(t >= exp.label.attackStart)) ++out.collapsesBefore;
+
+            for (const auto& v : status.verdicts)
+            {
+                if (!alerted.insert(v.first).second) continue;
+                out.alerted += (out.alerted.empty() ? "" : " ") + v.first;
+                if (v.first == exp.label.relay)
+                {
+                    out.relayAlert = t;
+                    const auto found = status.followedDevices.find(v.first);
+                    if (found != status.followedDevices.end()) out.followed = found->second;
+                }
+            }
+        }
+
+        return out;
+    }
+
     // ------------------------------------------------------------ metrics
     struct Metrics
     {
         size_t positives = 0, negatives = 0, tp = 0, fp = 0, wrongDevice = 0;
+
+        // Attack scenarios with an alert on another device or before the attack
+        // started, whether or not the relay was detected as well. wrongDevice
+        // counts only those in which the relay was missed.
+        size_t otherAlerts = 0;
         double tpr = kNaN, fpr = kNaN, precision = kNaN, f1 = kNaN, auc = kNaN;
         double delayFromLastMove = kNaN, delayFromStart = kNaN, delayP90 = kNaN;
         double threshold = kNaN;
@@ -1178,6 +1395,7 @@ namespace ev {
     {
         bool detected = false;   // positive: relay flagged
         bool flagged = false;    // any device flagged
+        bool other = false;      // attack scenario: another device flagged, or an alert before the attack
         double time = kNaN;
     };
 
@@ -1190,6 +1408,7 @@ namespace ev {
             d.detected = sc.positive && !std::isnan(o.alertRelay);
             d.flagged = !std::isnan(o.alertRelay) || !std::isnan(o.alertOther);
             d.time = o.alertRelay;
+            d.other = sc.positive && !std::isnan(o.alertOther);
             return d;
         }
 
@@ -1198,6 +1417,7 @@ namespace ev {
         d.detected = sc.positive && !std::isnan(tr);
         d.flagged = !std::isnan(tr) || !std::isnan(to);
         d.time = tr;
+        d.other = sc.positive && !std::isnan(to);
         return d;
     }
 
@@ -1249,6 +1469,7 @@ namespace ev {
             {
                 ++m.positives;
                 pos.push_back(scenarioScore(sc, outs[i], method));
+                if (d.other) ++m.otherAlerts;
                 if (d.detected)
                 {
                     ++m.tp;
@@ -1423,7 +1644,8 @@ static int run(const std::vector<fs::path>& args)
     if (argc < 2)
     {
         std::cout << "NetWolf v2 - evaluation program\n\n"
-                  << "Usage: NetWolfV2Eval <experiments folder> [--out <folder>] [--scale <x>] [--seed <n>] [--no-sensitivity]\n";
+                  << "Usage: NetWolfV2Eval <experiments folder> [--out <folder>] [--scale <x>] [--seed <n>] [--no-sensitivity]\n"
+                  << "                                            [--bootstrap <replicates>] [--threads <n>]\n";
         return 1;
     }
 
@@ -1432,6 +1654,8 @@ static int run(const std::vector<fs::path>& args)
     double scale = 1.0;
     uint64_t seed = 2026;
     bool sensitivity = true;
+    int bootstrap = 0;
+    int threads = static_cast<int>(std::max(1u, std::thread::hardware_concurrency()));
 
     for (int i = 2; i < argc; ++i)
     {
@@ -1440,6 +1664,8 @@ static int run(const std::vector<fs::path>& args)
         else if (a == "--scale" && i + 1 < argc) scale = std::max(0.05, std::atof(argv(++i)));
         else if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv(++i), nullptr, 10);
         else if (a == "--no-sensitivity") sensitivity = false;
+        else if (a == "--bootstrap" && i + 1 < argc) bootstrap = std::max(0, std::atoi(argv(++i)));
+        else if (a == "--threads" && i + 1 < argc) threads = std::max(1, std::atoi(argv(++i)));
     }
 
     if (outFolder.empty()) outFolder = root / "evaluation_results";
@@ -1524,7 +1750,8 @@ static int run(const std::vector<fs::path>& args)
             totalNormalAlarms += alerts.size();
         }
 
-        const double minutes = (exp.tEnd - exp.tStart) / 60.0;
+        const bool wholeLog = !std::isnan(exp.logStarted) && !std::isnan(exp.logStopped);
+        const double minutes = (wholeLog ? exp.logStopped - exp.logStarted : exp.tEnd - exp.tStart) / 60.0;
 
         realCsv << exp.name << ',' << (exp.label.type.empty() ? "unlabelled" : exp.label.type) << ',' << fmt(minutes, 1) << ','
                 << exp.devices.size() << ',' << fmt(deviceHours, 2) << ',' << exp.crowdPeak << ',' << exp.collapses << ','
@@ -1544,6 +1771,30 @@ static int run(const std::vector<fs::path>& args)
                   << ", " << exp.devices.size() << " devices, " << fmt(minutes, 1) << " min, alerts: " << (alerted.empty() ? "none" : alerted) << "\n";
     }
     realCsv.close();
+
+    // ================================================================ 2b. the same logs replayed through the decision code
+    {
+        std::ofstream replayCsv(outFolder / "replay_of_real_logs.csv");
+        replayCsv << "experiment,devices_left_out,crowd_peak,collapses_before_attack,alerted_devices,relay,"
+                     "alert_after_attack_start_s,logged_alert_after_attack_start_s,vanished_devices_found_behind\n";
+        for (const auto& exp : experiments)
+        {
+            std::vector<std::set<std::string>> variants{ {} };
+            if (!exp.label.leftBefore.empty()) variants.push_back(exp.label.leftBefore);
+
+            for (const auto& without : variants)
+            {
+                const Replay r = replayLog(exp, without);
+                std::string names;
+                for (const auto& d : without) names += (names.empty() ? "" : " ") + d;
+                double logged = kNaN;
+                const auto relay = exp.devices.find(exp.label.relay);
+                if (relay != exp.devices.end()) logged = relay->second.firstRedflag - exp.label.attackStart;
+                replayCsv << exp.name << ',' << names << ',' << r.crowdPeak << ',' << r.collapsesBefore << ',' << r.alerted << ',' << exp.label.relay << ','
+                          << fmt(r.relayAlert - exp.label.attackStart, 1) << ',' << fmt(logged, 1) << ',' << (std::isnan(r.relayAlert) ? std::string() : std::to_string(r.followed)) << '\n';
+            }
+        }
+    }
 
     // ================================================================ 3. trace pools (benign behaviour only)
     Pool calibrationPool, testPool;
@@ -1578,7 +1829,7 @@ static int run(const std::vector<fs::path>& args)
 
             const std::string source = exp.name + "/" + alias;
 
-            if (span >= 600.0)
+            if (span >= 600.0 && !exp.label.testOnly)
             {
                 const double mid = rows.front().first + span / 2.0;
                 size_t split = 0;
@@ -1602,18 +1853,32 @@ static int run(const std::vector<fs::path>& args)
         sharedPool = true;
     }
 
-    for (Pool* pool : { &calibrationPool, &testPool })
-    {
-        for (size_t i = 0; i < pool->traces.size(); ++i)
+    auto indexPool = [](Pool& pool)
         {
-            pool->byHeaviness.push_back(static_cast<int>(i));
-            if (pool->traces[i].fam == "Windows") pool->windowsTraces.push_back(static_cast<int>(i));
-        }
-        std::sort(pool->byHeaviness.begin(), pool->byHeaviness.end(), [&](int a, int b)
+            pool.byHeaviness.clear();
+            pool.windowsTraces.clear();
+            for (size_t i = 0; i < pool.traces.size(); ++i)
             {
-                const double ma = pool->traces[static_cast<size_t>(a)].meanConns, mb = pool->traces[static_cast<size_t>(b)].meanConns;
-                return ma != mb ? ma > mb : a < b;
-            });
+                pool.byHeaviness.push_back(static_cast<int>(i));
+                if (pool.traces[i].fam == "Windows") pool.windowsTraces.push_back(static_cast<int>(i));
+            }
+            std::sort(pool.byHeaviness.begin(), pool.byHeaviness.end(), [&](int a, int b)
+                {
+                    const double ma = pool.traces[static_cast<size_t>(a)].meanConns, mb = pool.traces[static_cast<size_t>(b)].meanConns;
+                    return ma != mb ? ma > mb : a < b;
+                });
+        };
+    indexPool(calibrationPool);
+    indexPool(testPool);
+
+    // The source of every trace, so the repeated use of traces can be checked.
+    {
+        std::ofstream traceCsv(outFolder / "source_traces.csv");
+        traceCsv << "pool,source,os_family,span_s,active_s,mean_connections,forwarded_starts\n";
+        for (const auto& [name, pool] : { std::pair<const char*, const Pool*>{ "calibration", &calibrationPool }, std::pair<const char*, const Pool*>{ "test", &testPool } })
+            for (const auto& tr : pool->traces)
+                traceCsv << name << ',' << tr.source << ',' << (tr.fam.empty() ? "unknown" : tr.fam) << ',' << tr.span << ',' << tr.snaps.size() << ','
+                         << fmt(tr.meanConns, 1) << ',' << (tr.snaps.empty() ? 0 : tr.snaps.back().syns) << '\n';
     }
 
     std::cout << "  benign traces: " << testPool.traces.size() << " (test), " << calibrationPool.traces.size()
@@ -1684,13 +1949,14 @@ static int run(const std::vector<fs::path>& args)
         forest.fit(samples, rng);
     }
 
-    std::vector<double> benignE;
+    std::vector<double> benignE;        // calibration scenarios: used to choose the thresholds
+    std::vector<double> benignETest;    // test scenarios: for comparison only
 
     const auto calScenarios = buildScenarios(calibrationPool, 0.4 * scale, seed + 1, defaultGen);
-    const auto calOutcomes = runAll(calScenarios, calibrationPool, defaults, &forest, nullptr, "calibration");
+    const auto calOutcomes = runAll(calScenarios, calibrationPool, defaults, &forest, &benignE, "calibration");
 
     const auto scenarios = buildScenarios(testPool, scale, seed, defaultGen);
-    const auto outcomes = runAll(scenarios, testPool, defaults, &forest, &benignE, "test");
+    const auto outcomes = runAll(scenarios, testPool, defaults, &forest, &benignETest, "test");
 
     // ================================================================ 5. metrics
     double thresholds[MethodCount];
@@ -1718,14 +1984,18 @@ static int run(const std::vector<fs::path>& args)
 
     std::ofstream summaryCsv(outFolder / "table5_detection_results.csv");
     summaryCsv << "method,TPR,FPR,precision,F1,AUC,median_delay_after_last_victim_s,p90_delay_s,median_delay_after_attack_start_s,"
-                  "false_alarms_per_device_hour,positives,negatives,TP,FP,wrong_device,threshold\n";
+                  "false_alarms_per_device_hour,positives,negatives,TP,FP,wrong_device,threshold,"
+                  "attacks_with_other_or_early_alert,precision_counting_them_as_FP,F1_counting_them_as_FP\n";
     for (int m = 0; m < MethodCount; ++m)
     {
         const Metrics& x = main[m];
         summaryCsv << '"' << methodName(m) << "\"," << fmt(x.tpr) << ',' << fmt(x.fpr) << ',' << fmt(x.precision) << ',' << fmt(x.f1) << ','
                    << fmt(x.auc) << ',' << fmt(x.delayFromLastMove, 1) << ',' << fmt(x.delayP90, 1) << ',' << fmt(x.delayFromStart, 1) << ','
                    << fmt(x.falseAlarmsPerDeviceHour, 4) << ',' << x.positives << ',' << x.negatives << ',' << x.tp << ',' << x.fp << ','
-                   << x.wrongDevice << ',' << (m == NetWolf ? std::string("fixed rule") : fmt(x.threshold, 4)) << '\n';
+                   << x.wrongDevice << ',' << (m == NetWolf ? std::string("fixed rule") : fmt(x.threshold, 4)) << ',';
+
+        const double strict = x.tp + x.fp + x.otherAlerts ? static_cast<double>(x.tp) / (x.tp + x.fp + x.otherAlerts) : kNaN;
+        summaryCsv << x.otherAlerts << ',' << fmt(strict) << ',' << fmt(strict + x.tpr > 0 ? 2 * strict * x.tpr / (strict + x.tpr) : kNaN) << '\n';
     }
     summaryCsv.close();
 
@@ -1796,7 +2066,7 @@ static int run(const std::vector<fs::path>& args)
     scCsv << "id,type,crowd_size,label,ttl_normalized,attack_start_s,last_victim_s,end_s,churn_mean_min,netwolf_alert_on_relay_s,"
              "netwolf_alert_on_other_s,netwolf_delay_after_last_victim_s,people_at_alert,collapses,netwolf_score";
     for (int m = 1; m < MethodCount; ++m) scCsv << ",\"" << methodName(m) << " score\"";
-    scCsv << '\n';
+    scCsv << ",first_alert_device_trace,first_alert_evidence,relay_or_remaining_trace,distinct_traces,other_device_alert_after_start_s\n";
     for (size_t i = 0; i < scenarios.size(); ++i)
     {
         const Scenario& s = scenarios[i];
@@ -1806,7 +2076,17 @@ static int run(const std::vector<fs::path>& args)
               << fmt(s.churnMean / 60.0, 0) << ',' << fmt(o.alertRelay, 0) << ',' << fmt(o.alertOther, 0) << ','
               << fmt(o.alertRelay - s.tLast, 0) << ',' << fmt(o.peopleAtAlert, 2) << ',' << o.collapses;
         for (int m = 0; m < MethodCount; ++m) scCsv << ',' << fmt(scenarioScore(s, o, m), 4);
-        scCsv << '\n';
+
+        auto sourceOf = [&](int actor) -> std::string
+            {
+                if (actor < 0 || static_cast<size_t>(actor) >= s.actors.size()) return std::string();
+                return testPool.traces[static_cast<size_t>(s.actors[static_cast<size_t>(actor)].trace)].source;
+            };
+        std::set<int> used;
+        for (const auto& a : s.actors) used.insert(a.trace);
+        const bool remaining = s.kind == Kind::NegHeavy || s.kind == Kind::NegTether || s.kind == Kind::NegTunnel;
+        scCsv << ',' << sourceOf(o.alertActor) << ',' << o.alertEvidence << ','
+              << sourceOf(s.relay >= 0 ? s.relay : (remaining ? 0 : -1)) << ',' << used.size() << ',' << fmt(o.alertOtherAfter, 0) << '\n';
     }
     scCsv.close();
 
@@ -1821,6 +2101,9 @@ static int run(const std::vector<fs::path>& args)
            << "benign E_j maximum," << fmt(quantile(benignE, 1.0)) << '\n'
            << "share of benign E_j >= 2," << fmt(benignE.empty() ? kNaN
                 : static_cast<double>(std::count_if(benignE.begin(), benignE.end(), [](double e) { return e >= 2.0; })) / benignE.size(), 5) << '\n'
+           << "test scenarios: benign E_j 99th percentile," << fmt(quantile(benignETest, 0.99)) << '\n'
+           << "test scenarios: share of benign E_j >= 2," << fmt(benignETest.empty() ? kNaN
+                : static_cast<double>(std::count_if(benignETest.begin(), benignETest.end(), [](double e) { return e >= 2.0; })) / benignETest.size(), 5) << '\n'
            << "real normal experiments: device-hours," << fmt(totalNormalHours, 2) << '\n'
            << "real normal experiments: alerts," << totalNormalAlarms << '\n'
            << "decision agreement (score>=1 vs NetWolf decision)," << fmt(total ? static_cast<double>(agree) / total : kNaN, 4) << '\n'
@@ -1873,6 +2156,238 @@ static int run(const std::vector<fs::path>& args)
         for (const auto& r : sens)
             sensCsv << '"' << r.param << "\"," << r.value << ',' << (r.isDefault ? "yes" : "") << ',' << fmt(r.m.tpr) << ','
                     << fmt(r.m.fpr) << ',' << fmt(r.m.f1) << ',' << fmt(r.m.delayFromLastMove, 1) << '\n';
+    }
+
+    // ================================================================ 6b. dependence on the source data
+    //
+    // The scenarios are not independent: they reuse a small number of source
+    // traces. The unit that is resampled is therefore the source, not the
+    // scenario: every replicate draws the traces (or whole experiments) with
+    // replacement, builds the complete scenario set again and evaluates it.
+    if (bootstrap > 0)
+    {
+        struct Replicate { Metrics all[MethodCount]; Metrics bySize[6]; };
+
+        auto evaluatePool = [&](const Pool& pool, uint64_t s, Replicate& r)
+            {
+                const auto list = buildScenarios(pool, scale, s, defaultGen);
+                std::vector<Scenario> kept;
+                std::vector<Outcome> outs;
+                for (const auto& sc : list)
+                {
+                    if (sc.ttlNormalized) continue;
+                    kept.push_back(sc);
+                    outs.push_back(runScenario(sc, pool, defaults, &forest, nullptr));
+                }
+                for (int m = 0; m < MethodCount; ++m) r.all[m] = evaluate(kept, outs, m, thresholds[m], includeMain);
+                for (size_t k = 0; k < 6; ++k)
+                {
+                    std::vector<Scenario> a;
+                    std::vector<Outcome> b;
+                    for (size_t i = 0; i < kept.size(); ++i) if (kept[i].n == crowdSizes[k]) { a.push_back(kept[i]); b.push_back(outs[i]); }
+                    r.bySize[k] = evaluate(a, b, NetWolf, kNaN, includeMain);
+                }
+            };
+
+        auto inParallel = [&](size_t count, const char* label, const std::function<void(size_t)>& job)
+            {
+                std::atomic<size_t> next{ 0 }, done{ 0 };
+                std::vector<std::thread> workers;
+                for (int w = 0; w < threads; ++w)
+                    workers.emplace_back([&]()
+                        {
+                            for (size_t i = next++; i < count; i = next++)
+                            {
+                                job(i);
+                                std::cout << "\r  " << label << ": " << ++done << " / " << count << std::flush;
+                            }
+                        });
+                for (auto& w : workers) w.join();
+                std::cout << "\n";
+            };
+
+        std::map<std::string, std::vector<size_t>> byExperiment;    // experiment -> its test traces
+        for (size_t i = 0; i < testPool.traces.size(); ++i)
+            byExperiment[testPool.traces[i].source.substr(0, testPool.traces[i].source.find('/'))].push_back(i);
+        std::vector<std::string> experimentNames;
+        for (const auto& [name, list] : byExperiment) { (void)list; experimentNames.push_back(name); }
+
+        auto poolOf = [&](const std::vector<size_t>& traces)
+            {
+                Pool p;
+                for (size_t i : traces) p.traces.push_back(testPool.traces[i]);
+                indexPool(p);
+                return p;
+            };
+
+        auto row = [&](std::ostream& o, const Metrics& x)
+            {
+                o << ',' << fmt(x.tpr, 4) << ',' << fmt(x.fpr, 4) << ',' << fmt(x.precision, 4) << ',' << fmt(x.f1, 4) << ',' << fmt(x.auc, 4);
+            };
+
+        // ---- One trace, or one experiment, left out; each day alone ----
+        struct Subset { std::string kind, name; std::vector<size_t> traces; };
+        std::vector<Subset> subsets;
+        std::vector<size_t> everything;
+        for (size_t i = 0; i < testPool.traces.size(); ++i) everything.push_back(i);
+        subsets.push_back({ "all", "all test traces", everything });
+        for (size_t leave : everything)
+        {
+            Subset s{ "without trace", testPool.traces[leave].source, {} };
+            for (size_t i : everything) if (i != leave) s.traces.push_back(i);
+            subsets.push_back(s);
+        }
+        for (const auto& name : experimentNames)
+        {
+            Subset s{ "without experiment", name, {} };
+            for (size_t i : everything)
+                if (testPool.traces[i].source.compare(0, name.size() + 1, name + "/") != 0) s.traces.push_back(i);
+            subsets.push_back(s);
+        }
+        std::map<std::string, std::vector<size_t>> byDay;           // Exp-NN_YYYY-MM-DD_hh-mm-ss
+        for (size_t i : everything)
+        {
+            const std::string& source = testPool.traces[i].source;
+            const size_t bar = source.find('_');
+            if (bar != std::string::npos) byDay[source.substr(bar + 1, 10)].push_back(i);
+        }
+        for (const auto& [day, list] : byDay) subsets.push_back({ "only day", day, list });
+        {
+            // Devices that already forwarded connections of other devices in normal use, left out together.
+            Subset s{ "without forwarding traces", "", {} };
+            for (size_t i : everything)
+            {
+                const auto& snaps = testPool.traces[i].snaps;
+                if (snaps.empty() || snaps.back().syns == 0) s.traces.push_back(i);
+                else s.name += (s.name.empty() ? "" : " + ") + testPool.traces[i].source;
+            }
+            if (s.traces.size() < everything.size()) subsets.push_back(s);
+        }
+
+        std::vector<Replicate> subsetResults(subsets.size());
+        inParallel(subsets.size(), "subsets of the traces", [&](size_t i)
+            {
+                if (subsets[i].traces.size() >= 2) evaluatePool(poolOf(subsets[i].traces), seed, subsetResults[i]);
+            });
+
+        std::ofstream subsetCsv(outFolder / "dependence_on_sources.csv");
+        subsetCsv << "set,name,traces,method,TPR,FPR,precision,F1,AUC\n";
+        for (size_t i = 0; i < subsets.size(); ++i)
+            for (int m = 0; m < MethodCount; ++m)
+            {
+                subsetCsv << subsets[i].kind << ',' << subsets[i].name << ',' << subsets[i].traces.size() << ",\"" << methodName(m) << '"';
+                row(subsetCsv, subsetResults[i].all[m]);
+                subsetCsv << '\n';
+            }
+        subsetCsv.close();
+
+        // ---- Natural churn with other session-length models ----
+        {
+            const char* names[] = { "exponential, independent", "generalized Pareto (shape 0.78), independent", "exponential, groups of 2-4" };
+            const double churnScale = 4.0 * scale;
+            std::vector<std::vector<Scenario>> lists;
+            for (int model = 0; model < 3; ++model)
+            {
+                GenSettings gen; gen.churn = model;
+                std::vector<Scenario> kept;
+                for (const auto& sc : buildScenarios(testPool, churnScale, seed + 300, gen)) if (sc.kind == Kind::NegChurn) kept.push_back(sc);
+                lists.push_back(kept);
+            }
+            std::vector<std::pair<size_t, size_t>> jobs;
+            std::vector<std::vector<Outcome>> outs(3);
+            for (size_t a = 0; a < 3; ++a) { outs[a].resize(lists[a].size()); for (size_t i = 0; i < lists[a].size(); ++i) jobs.emplace_back(a, i); }
+            inParallel(jobs.size(), "churn models", [&](size_t j)
+                {
+                    outs[jobs[j].first][jobs[j].second] = runScenario(lists[jobs[j].first][jobs[j].second], testPool, defaults, nullptr, nullptr);
+                });
+
+            std::ofstream churnCsv(outFolder / "churn_models.csv");
+            churnCsv << "session_model,crowd_size,scenarios,scenarios_with_collapse,collapses,false_alarms,FPR,device_hours\n";
+            for (size_t a = 0; a < 3; ++a)
+                for (int n : { 0, 2, 3, 5, 8, 15, 30 })
+                {
+                    size_t count = 0, collapsed = 0, collapses = 0, alarms = 0;
+                    double hours = 0.0;
+                    for (size_t i = 0; i < lists[a].size(); ++i)
+                    {
+                        if (n != 0 && lists[a][i].n != n) continue;
+                        ++count;
+                        collapses += outs[a][i].collapses;
+                        if (outs[a][i].collapses) ++collapsed;
+                        if (!std::isnan(outs[a][i].alertOther) || !std::isnan(outs[a][i].alertRelay)) ++alarms;
+                        hours += outs[a][i].deviceHours;
+                    }
+                    churnCsv << '"' << names[a] << "\"," << (n == 0 ? std::string("all") : std::to_string(n)) << ',' << count << ',' << collapsed << ','
+                             << collapses << ',' << alarms << ',' << fmt(count ? static_cast<double>(alarms) / count : kNaN, 4) << ',' << fmt(hours, 1) << '\n';
+                }
+        }
+
+        // ---- Cluster bootstrap ----
+        std::ofstream repCsv(outFolder / "bootstrap_replicates.csv");
+        repCsv << "cluster,replicate,method,TPR,FPR,precision,F1,AUC\n";
+        std::ofstream ciCsv(outFolder / "bootstrap_intervals.csv");
+        ciCsv << "cluster,replicates,method,metric,estimate,low_2.5,high_97.5\n";
+
+        for (int cluster = 0; cluster < 2; ++cluster)
+        {
+            const std::string name = cluster == 0 ? "trace" : "experiment";
+            std::vector<Replicate> reps(static_cast<size_t>(bootstrap));
+
+            inParallel(reps.size(), ("bootstrap by " + name).c_str(), [&](size_t b)
+                {
+                    Rng rng(seed + 100000ull * static_cast<uint64_t>(cluster + 1) + b);
+                    std::vector<size_t> drawn;
+                    if (cluster == 0)
+                        for (size_t i = 0; i < everything.size(); ++i) drawn.push_back(static_cast<size_t>(rng.below(static_cast<int>(everything.size()))));
+                    else
+                        for (size_t i = 0; i < experimentNames.size(); ++i)
+                        {
+                            const auto& list = byExperiment.at(experimentNames[static_cast<size_t>(rng.below(static_cast<int>(experimentNames.size())))]);
+                            drawn.insert(drawn.end(), list.begin(), list.end());
+                        }
+                    evaluatePool(poolOf(drawn), seed + 500000ull * static_cast<uint64_t>(cluster + 1) + b, reps[b]);
+                });
+
+            for (size_t b = 0; b < reps.size(); ++b)
+                for (int m = 0; m < MethodCount; ++m)
+                {
+                    repCsv << name << ',' << b + 1 << ",\"" << methodName(m) << '"';
+                    row(repCsv, reps[b].all[m]);
+                    repCsv << '\n';
+                }
+
+            auto interval = [&](const std::string& method, const char* metric, double estimate, const std::function<double(const Replicate&)>& pick)
+                {
+                    std::vector<double> v;
+                    for (const auto& r : reps) v.push_back(pick(r));
+                    ciCsv << name << ',' << reps.size() << ",\"" << method << "\"," << metric << ',' << fmt(estimate, 4) << ','
+                          << fmt(quantile(v, 0.025), 4) << ',' << fmt(quantile(v, 0.975), 4) << '\n';
+                };
+
+            for (int m = 0; m < MethodCount; ++m)
+            {
+                const std::string method = methodName(m);
+                interval(method, "TPR", main[m].tpr, [m](const Replicate& r) { return r.all[m].tpr; });
+                interval(method, "FPR", main[m].fpr, [m](const Replicate& r) { return r.all[m].fpr; });
+                interval(method, "precision", main[m].precision, [m](const Replicate& r) { return r.all[m].precision; });
+                interval(method, "F1", main[m].f1, [m](const Replicate& r) { return r.all[m].f1; });
+                interval(method, "AUC", main[m].auc, [m](const Replicate& r) { return r.all[m].auc; });
+                interval(method, "median delay after last victim, s", main[m].delayFromLastMove, [m](const Replicate& r) { return r.all[m].delayFromLastMove; });
+                if (m != NetWolf)
+                    interval(method, "F1 difference (NetWolf v2 minus this method)", main[NetWolf].f1 - main[m].f1,
+                        [m](const Replicate& r) { return r.all[NetWolf].f1 - r.all[m].f1; });
+            }
+            for (size_t k = 0; k < 6; ++k)
+            {
+                std::vector<Scenario> a;
+                std::vector<Outcome> b;
+                for (size_t i = 0; i < scenarios.size(); ++i) if (scenarios[i].n == crowdSizes[k]) { a.push_back(scenarios[i]); b.push_back(outcomes[i]); }
+                const Metrics x = evaluate(a, b, NetWolf, kNaN, includeMain);
+                const std::string method = std::string(methodName(NetWolf)) + ", n = " + std::to_string(crowdSizes[k]);
+                interval(method, "TPR", x.tpr, [k](const Replicate& r) { return r.bySize[k].tpr; });
+                interval(method, "FPR", x.fpr, [k](const Replicate& r) { return r.bySize[k].fpr; });
+            }
+        }
     }
 
     // ================================================================ 7. HTML report

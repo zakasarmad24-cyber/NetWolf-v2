@@ -1,0 +1,247 @@
+set,name,traces,method,TPR,FPR,precision,F1,AUC
+all,all test traces,31,"NetWolf v2",0.9806,0.0895,0.8738,0.9241,0.9751
+all,all test traces,31,"B1 connection count",0.7611,0.6667,0.4190,0.5404,0.6461
+all,all test traces,31,"B2 destination count",0.7306,0.2667,0.6337,0.6787,0.8148
+all,all test traces,31,"B3 TTL forwarding only",0.9694,0.1737,0.7790,0.8639,0.9662
+all,all test traces,31,"B4 concentration ratio (previous NetWolf)",0.9556,0.9439,0.3900,0.5539,0.1300
+all,all test traces,31,"B5 isolation forest",0.7306,0.0526,0.8976,0.8055,0.8991
+without trace,Exp-01_2026-11-22_13-27-33/D1#2,30,"NetWolf v2",0.9722,0.0930,0.8685,0.9174,0.9728
+without trace,Exp-01_2026-11-22_13-27-33/D1#2,30,"B1 connection count",0.7667,0.6737,0.4182,0.5412,0.6534
+without trace,Exp-01_2026-11-22_13-27-33/D1#2,30,"B2 destination count",0.7722,0.2895,0.6275,0.6924,0.8239
+without trace,Exp-01_2026-11-22_13-27-33/D1#2,30,"B3 TTL forwarding only",0.9556,0.1807,0.7696,0.8525,0.9648
+without trace,Exp-01_2026-11-22_13-27-33/D1#2,30,"B4 concentration ratio (previous NetWolf)",0.9694,0.9526,0.3913,0.5575,0.1306
+without trace,Exp-01_2026-11-22_13-27-33/D1#2,30,"B5 isolation forest",0.7361,0.0596,0.8863,0.8042,0.9102
+without trace,Exp-01_2026-11-22_13-27-33/D2#2,30,"NetWolf v2",0.9694,0.0947,0.8660,0.9148,0.9725
+without trace,Exp-01_2026-11-22_13-27-33/D2#2,30,"B1 connection count",0.7667,0.6737,0.4182,0.5412,0.6515
+without trace,Exp-01_2026-11-22_13-27-33/D2#2,30,"B2 destination count",0.7639,0.2895,0.6250,0.6875,0.8184
+without trace,Exp-01_2026-11-22_13-27-33/D2#2,30,"B3 TTL forwarding only",0.9556,0.1807,0.7696,0.8525,0.9646
+without trace,Exp-01_2026-11-22_13-27-33/D2#2,30,"B4 concentration ratio (previous NetWolf)",0.9694,0.9526,0.3913,0.5575,0.1340
+without trace,Exp-01_2026-11-22_13-27-33/D2#2,30,"B5 isolation forest",0.7333,0.0596,0.8859,0.8024,0.9087
+without trace,Exp-01_2026-11-22_13-27-33/D3#2,30,"NetWolf v2",0.9722,0.0930,0.8685,0.9174,0.9721
+without trace,Exp-01_2026-11-22_13-27-33/D3#2,30,"B1 connection count",0.7583,0.6737,0.4155,0.5369,0.6451
+without trace,Exp-01_2026-11-22_13-27-33/D3#2,30,"B2 destination count",0.7528,0.2895,0.6216,0.6809,0.8132
+without trace,Exp-01_2026-11-22_13-27-33/D3#2,30,"B3 TTL forwarding only",0.9556,0.1807,0.7696,0.8525,0.9636
+without trace,Exp-01_2026-11-22_13-27-33/D3#2,30,"B4 concentration ratio (previous NetWolf)",0.9611,0.9439,0.3914,0.5563,0.1376
+without trace,Exp-01_2026-11-22_13-27-33/D3#2,30,"B5 isolation forest",0.7306,0.0596,0.8855,0.8006,0.8977
+without trace,Exp-02_2026-11-22_14-42-32/D1#2,30,"NetWolf v2",0.9722,0.0947,0.8663,0.9162,0.9712
+without trace,Exp-02_2026-11-22_14-42-32/D1#2,30,"B1 connection count",0.7639,0.6737,0.4173,0.5397,0.6488
+without trace,Exp-02_2026-11-22_14-42-32/D1#2,30,"B2 destination count",0.7528,0.2895,0.6216,0.6809,0.8135
+without trace,Exp-02_2026-11-22_14-42-32/D1#2,30,"B3 TTL forwarding only",0.9556,0.1807,0.7696,0.8525,0.9641
+without trace,Exp-02_2026-11-22_14-42-32/D1#2,30,"B4 concentration ratio (previous NetWolf)",0.9611,0.9526,0.3892,0.5540,0.1215
+without trace,Exp-02_2026-11-22_14-42-32/D1#2,30,"B5 isolation forest",0.7306,0.0632,0.8796,0.7982,0.9010
+without trace,Exp-02_2026-11-22_14-42-32/D2#2,30,"NetWolf v2",0.9750,0.0947,0.8667,0.9176,0.9718
+without trace,Exp-02_2026-11-22_14-42-32/D2#2,30,"B1 connection count",0.7639,0.6737,0.4173,0.5397,0.6467
+without trace,Exp-02_2026-11-22_14-42-32/D2#2,30,"B2 destination count",0.7528,0.2895,0.6216,0.6809,0.8131
+without trace,Exp-02_2026-11-22_14-42-32/D2#2,30,"B3 TTL forwarding only",0.9528,0.1807,0.7691,0.8511,0.9637
+without trace,Exp-02_2026-11-22_14-42-32/D2#2,30,"B4 concentration ratio (previous NetWolf)",0.9611,0.9526,0.3892,0.5540,0.1225
+without trace,Exp-02_2026-11-22_14-42-32/D2#2,30,"B5 isolation forest",0.7306,0.0632,0.8796,0.7982,0.9001
+without trace,Exp-02_2026-11-22_14-42-32/D3#2,30,"NetWolf v2",0.9750,0.0947,0.8667,0.9176,0.9715
+without trace,Exp-02_2026-11-22_14-42-32/D3#2,30,"B1 connection count",0.7639,0.6737,0.4173,0.5397,0.6482
+without trace,Exp-02_2026-11-22_14-42-32/D3#2,30,"B2 destination count",0.7556,0.2895,0.6224,0.6826,0.8167
+without trace,Exp-02_2026-11-22_14-42-32/D3#2,30,"B3 TTL forwarding only",0.9528,0.1807,0.7691,0.8511,0.9635
+without trace,Exp-02_2026-11-22_14-42-32/D3#2,30,"B4 concentration ratio (previous NetWolf)",0.9611,0.9526,0.3892,0.5540,0.1184
+without trace,Exp-02_2026-11-22_14-42-32/D3#2,30,"B5 isolation forest",0.7361,0.0632,0.8804,0.8018,0.9018
+without trace,Exp-03_2026-11-22_17-06-29/D1#2,30,"NetWolf v2",0.9722,0.0912,0.8706,0.9186,0.9709
+without trace,Exp-03_2026-11-22_17-06-29/D1#2,30,"B1 connection count",0.7639,0.6737,0.4173,0.5397,0.6455
+without trace,Exp-03_2026-11-22_17-06-29/D1#2,30,"B2 destination count",0.7556,0.2877,0.6239,0.6834,0.8115
+without trace,Exp-03_2026-11-22_17-06-29/D1#2,30,"B3 TTL forwarding only",0.9528,0.1807,0.7691,0.8511,0.9632
+without trace,Exp-03_2026-11-22_17-06-29/D1#2,30,"B4 concentration ratio (previous NetWolf)",0.9611,0.9526,0.3892,0.5540,0.1222
+without trace,Exp-03_2026-11-22_17-06-29/D1#2,30,"B5 isolation forest",0.7306,0.0632,0.8796,0.7982,0.9009
+without trace,Exp-03_2026-11-22_17-06-29/D2#2,30,"NetWolf v2",0.9722,0.0895,0.8728,0.9198,0.9704
+without trace,Exp-03_2026-11-22_17-06-29/D2#2,30,"B1 connection count",0.7389,0.5877,0.4426,0.5536,0.6443
+without trace,Exp-03_2026-11-22_17-06-29/D2#2,30,"B2 destination count",0.7472,0.2842,0.6241,0.6802,0.8117
+without trace,Exp-03_2026-11-22_17-06-29/D2#2,30,"B3 TTL forwarding only",0.9528,0.1807,0.7691,0.8511,0.9629
+without trace,Exp-03_2026-11-22_17-06-29/D2#2,30,"B4 concentration ratio (previous NetWolf)",0.9556,0.9439,0.3900,0.5539,0.1358
+without trace,Exp-03_2026-11-22_17-06-29/D2#2,30,"B5 isolation forest",0.7028,0.0491,0.9004,0.7894,0.8982
+without trace,Exp-03_2026-11-22_17-06-29/D3#2,30,"NetWolf v2",0.9722,0.0825,0.8816,0.9247,0.9714
+without trace,Exp-03_2026-11-22_17-06-29/D3#2,30,"B1 connection count",0.7750,0.6632,0.4247,0.5487,0.6541
+without trace,Exp-03_2026-11-22_17-06-29/D3#2,30,"B2 destination count",0.7583,0.2842,0.6276,0.6868,0.8214
+without trace,Exp-03_2026-11-22_17-06-29/D3#2,30,"B3 TTL forwarding only",0.9583,0.1807,0.7701,0.8540,0.9645
+without trace,Exp-03_2026-11-22_17-06-29/D3#2,30,"B4 concentration ratio (previous NetWolf)",0.9611,0.9544,0.3888,0.5536,0.1247
+without trace,Exp-03_2026-11-22_17-06-29/D3#2,30,"B5 isolation forest",0.7389,0.0579,0.8896,0.8073,0.9095
+without trace,Exp-03_2026-11-22_17-06-29/D4#2,30,"NetWolf v2",0.9722,0.0632,0.9067,0.9383,0.9754
+without trace,Exp-03_2026-11-22_17-06-29/D4#2,30,"B1 connection count",0.7639,0.6614,0.4218,0.5435,0.6462
+without trace,Exp-03_2026-11-22_17-06-29/D4#2,30,"B2 destination count",0.7444,0.2807,0.6262,0.6802,0.8115
+without trace,Exp-03_2026-11-22_17-06-29/D4#2,30,"B3 TTL forwarding only",0.9528,0.1544,0.7958,0.8673,0.9677
+without trace,Exp-03_2026-11-22_17-06-29/D4#2,30,"B4 concentration ratio (previous NetWolf)",0.9556,0.9421,0.3905,0.5544,0.1345
+without trace,Exp-03_2026-11-22_17-06-29/D4#2,30,"B5 isolation forest",0.7361,0.0579,0.8893,0.8055,0.9235
+without trace,Exp-03_2026-11-22_17-06-29/D5#2,30,"NetWolf v2",0.9722,0.0860,0.8772,0.9223,0.9721
+without trace,Exp-03_2026-11-22_17-06-29/D5#2,30,"B1 connection count",0.7639,0.6632,0.4211,0.5429,0.6478
+without trace,Exp-03_2026-11-22_17-06-29/D5#2,30,"B2 destination count",0.7472,0.2807,0.6270,0.6819,0.8130
+without trace,Exp-03_2026-11-22_17-06-29/D5#2,30,"B3 TTL forwarding only",0.9528,0.1719,0.7778,0.8564,0.9627
+without trace,Exp-03_2026-11-22_17-06-29/D5#2,30,"B4 concentration ratio (previous NetWolf)",0.9556,0.9456,0.3896,0.5535,0.1276
+without trace,Exp-03_2026-11-22_17-06-29/D5#2,30,"B5 isolation forest",0.7389,0.0579,0.8896,0.8073,0.9023
+without trace,Exp-03_2026-11-22_17-06-29/D6#2,30,"NetWolf v2",0.9722,0.0895,0.8728,0.9198,0.9712
+without trace,Exp-03_2026-11-22_17-06-29/D6#2,30,"B1 connection count",0.7694,0.6632,0.4229,0.5458,0.6509
+without trace,Exp-03_2026-11-22_17-06-29/D6#2,30,"B2 destination count",0.7556,0.2807,0.6296,0.6869,0.8186
+without trace,Exp-03_2026-11-22_17-06-29/D6#2,30,"B3 TTL forwarding only",0.9583,0.1719,0.7788,0.8593,0.9647
+without trace,Exp-03_2026-11-22_17-06-29/D6#2,30,"B4 concentration ratio (previous NetWolf)",0.9639,0.9561,0.3890,0.5543,0.1196
+without trace,Exp-03_2026-11-22_17-06-29/D6#2,30,"B5 isolation forest",0.7389,0.0579,0.8896,0.8073,0.9052
+without trace,Exp-04_2026-12-24_17-14-23/D1,30,"NetWolf v2",0.9694,0.0860,0.8769,0.9208,0.9696
+without trace,Exp-04_2026-12-24_17-14-23/D1,30,"B1 connection count",0.7611,0.6632,0.4202,0.5415,0.6481
+without trace,Exp-04_2026-12-24_17-14-23/D1,30,"B2 destination count",0.7472,0.2789,0.6285,0.6827,0.8161
+without trace,Exp-04_2026-12-24_17-14-23/D1,30,"B3 TTL forwarding only",0.9583,0.1719,0.7788,0.8593,0.9636
+without trace,Exp-04_2026-12-24_17-14-23/D1,30,"B4 concentration ratio (previous NetWolf)",0.9639,0.9509,0.3903,0.5556,0.1221
+without trace,Exp-04_2026-12-24_17-14-23/D1,30,"B5 isolation forest",0.7333,0.0579,0.8889,0.8037,0.9049
+without trace,Exp-04_2026-12-24_17-14-23/D2,30,"NetWolf v2",0.9694,0.0912,0.8703,0.9172,0.9709
+without trace,Exp-04_2026-12-24_17-14-23/D2,30,"B1 connection count",0.7444,0.6632,0.4149,0.5328,0.6440
+without trace,Exp-04_2026-12-24_17-14-23/D2,30,"B2 destination count",0.7583,0.2807,0.6305,0.6885,0.8204
+without trace,Exp-04_2026-12-24_17-14-23/D2,30,"B3 TTL forwarding only",0.9639,0.1719,0.7798,0.8621,0.9662
+without trace,Exp-04_2026-12-24_17-14-23/D2,30,"B4 concentration ratio (previous NetWolf)",0.9583,0.9509,0.3890,0.5533,0.1211
+without trace,Exp-04_2026-12-24_17-14-23/D2,30,"B5 isolation forest",0.7250,0.0579,0.8878,0.7982,0.9010
+without trace,Exp-04_2026-12-24_17-14-23/D3,30,"NetWolf v2",0.9639,0.0895,0.8719,0.9156,0.9697
+without trace,Exp-04_2026-12-24_17-14-23/D3,30,"B1 connection count",0.7361,0.5912,0.4402,0.5509,0.6581
+without trace,Exp-04_2026-12-24_17-14-23/D3,30,"B2 destination count",0.7278,0.2684,0.6313,0.6761,0.8227
+without trace,Exp-04_2026-12-24_17-14-23/D3,30,"B3 TTL forwarding only",0.9639,0.1719,0.7798,0.8621,0.9661
+without trace,Exp-04_2026-12-24_17-14-23/D3,30,"B4 concentration ratio (previous NetWolf)",0.9583,0.9491,0.3894,0.5538,0.1323
+without trace,Exp-04_2026-12-24_17-14-23/D3,30,"B5 isolation forest",0.6944,0.0421,0.9124,0.7886,0.9012
+without trace,Exp-04_2026-12-24_17-14-23/D4,30,"NetWolf v2",0.9722,0.0965,0.8642,0.9150,0.9721
+without trace,Exp-04_2026-12-24_17-14-23/D4,30,"B1 connection count",0.7222,0.5912,0.4355,0.5434,0.7019
+without trace,Exp-04_2026-12-24_17-14-23/D4,30,"B2 destination count",0.7389,0.2702,0.6333,0.6821,0.8106
+without trace,Exp-04_2026-12-24_17-14-23/D4,30,"B3 TTL forwarding only",0.9639,0.1719,0.7798,0.8621,0.9659
+without trace,Exp-04_2026-12-24_17-14-23/D4,30,"B4 concentration ratio (previous NetWolf)",0.9583,0.9456,0.3903,0.5547,0.1325
+without trace,Exp-04_2026-12-24_17-14-23/D4,30,"B5 isolation forest",0.6944,0.0491,0.8993,0.7837,0.8993
+without trace,Exp-04_2026-12-24_17-14-23/D5,30,"NetWolf v2",0.9667,0.0561,0.9158,0.9405,0.9781
+without trace,Exp-04_2026-12-24_17-14-23/D5,30,"B1 connection count",0.7639,0.6754,0.4167,0.5392,0.6358
+without trace,Exp-04_2026-12-24_17-14-23/D5,30,"B2 destination count",0.7583,0.2877,0.6247,0.6851,0.8232
+without trace,Exp-04_2026-12-24_17-14-23/D5,30,"B3 TTL forwarding only",0.9694,0.1702,0.7825,0.8660,0.9669
+without trace,Exp-04_2026-12-24_17-14-23/D5,30,"B4 concentration ratio (previous NetWolf)",0.9611,0.9596,0.3875,0.5523,0.1186
+without trace,Exp-04_2026-12-24_17-14-23/D5,30,"B5 isolation forest",0.7333,0.0491,0.9041,0.8098,0.9097
+without trace,Exp-04_2026-12-24_17-14-23/D6,30,"NetWolf v2",0.9639,0.0895,0.8719,0.9156,0.9709
+without trace,Exp-04_2026-12-24_17-14-23/D6,30,"B1 connection count",0.7583,0.6789,0.4136,0.5353,0.6281
+without trace,Exp-04_2026-12-24_17-14-23/D6,30,"B2 destination count",0.7306,0.2614,0.6383,0.6813,0.8149
+without trace,Exp-04_2026-12-24_17-14-23/D6,30,"B3 TTL forwarding only",0.9694,0.1702,0.7825,0.8660,0.9763
+without trace,Exp-04_2026-12-24_17-14-23/D6,30,"B4 concentration ratio (previous NetWolf)",0.9611,0.9632,0.3866,0.5514,0.1134
+without trace,Exp-04_2026-12-24_17-14-23/D6,30,"B5 isolation forest",0.7333,0.0439,0.9135,0.8136,0.9103
+without trace,Exp-04_2026-12-24_17-14-23/D7,30,"NetWolf v2",0.9667,0.0912,0.8700,0.9158,0.9700
+without trace,Exp-04_2026-12-24_17-14-23/D7,30,"B1 connection count",0.7167,0.5684,0.4433,0.5478,0.6208
+without trace,Exp-04_2026-12-24_17-14-23/D7,30,"B2 destination count",0.7222,0.2667,0.6311,0.6736,0.8191
+without trace,Exp-04_2026-12-24_17-14-23/D7,30,"B3 TTL forwarding only",0.9694,0.1719,0.7808,0.8649,0.9677
+without trace,Exp-04_2026-12-24_17-14-23/D7,30,"B4 concentration ratio (previous NetWolf)",0.9611,0.9421,0.3918,0.5567,0.1401
+without trace,Exp-04_2026-12-24_17-14-23/D7,30,"B5 isolation forest",0.6917,0.0351,0.9257,0.7917,0.9070
+without trace,Exp-04_2026-12-24_17-14-23/D8,30,"NetWolf v2",0.9722,0.0807,0.8838,0.9259,0.9726
+without trace,Exp-04_2026-12-24_17-14-23/D8,30,"B1 connection count",0.7500,0.6421,0.4245,0.5422,0.6346
+without trace,Exp-04_2026-12-24_17-14-23/D8,30,"B2 destination count",0.7583,0.2719,0.6379,0.6929,0.8348
+without trace,Exp-04_2026-12-24_17-14-23/D8,30,"B3 TTL forwarding only",0.9722,0.1719,0.7812,0.8663,0.9704
+without trace,Exp-04_2026-12-24_17-14-23/D8,30,"B4 concentration ratio (previous NetWolf)",0.9667,0.9526,0.3906,0.5564,0.1251
+without trace,Exp-04_2026-12-24_17-14-23/D8,30,"B5 isolation forest",0.7333,0.0439,0.9135,0.8136,0.9129
+without trace,Exp-05_2026-12-24_17-54-11/D1,30,"NetWolf v2",0.9750,0.0772,0.8886,0.9298,0.9748
+without trace,Exp-05_2026-12-24_17-54-11/D1,30,"B1 connection count",0.7472,0.6421,0.4236,0.5407,0.6347
+without trace,Exp-05_2026-12-24_17-54-11/D1,30,"B2 destination count",0.7500,0.2719,0.6353,0.6879,0.8298
+without trace,Exp-05_2026-12-24_17-54-11/D1,30,"B3 TTL forwarding only",0.9722,0.1719,0.7812,0.8663,0.9705
+without trace,Exp-05_2026-12-24_17-54-11/D1,30,"B4 concentration ratio (previous NetWolf)",0.9667,0.9456,0.3923,0.5581,0.1451
+without trace,Exp-05_2026-12-24_17-54-11/D1,30,"B5 isolation forest",0.7306,0.0439,0.9132,0.8117,0.9100
+without trace,Exp-05_2026-12-24_17-54-11/D2,30,"NetWolf v2",0.9722,0.0772,0.8883,0.9284,0.9769
+without trace,Exp-05_2026-12-24_17-54-11/D2,30,"B1 connection count",0.7139,0.6421,0.4125,0.5229,0.6271
+without trace,Exp-05_2026-12-24_17-54-11/D2,30,"B2 destination count",0.7139,0.0263,0.9449,0.8133,0.8389
+without trace,Exp-05_2026-12-24_17-54-11/D2,30,"B3 TTL forwarding only",0.9722,0.1719,0.7812,0.8663,0.9694
+without trace,Exp-05_2026-12-24_17-54-11/D2,30,"B4 concentration ratio (previous NetWolf)",0.9667,0.9439,0.3928,0.5586,0.1389
+without trace,Exp-05_2026-12-24_17-54-11/D2,30,"B5 isolation forest",0.6861,0.0386,0.9182,0.7854,0.9044
+without trace,Exp-05_2026-12-24_17-54-11/D3,30,"NetWolf v2",0.9722,0.0860,0.8772,0.9223,0.9745
+without trace,Exp-05_2026-12-24_17-54-11/D3,30,"B1 connection count",0.7306,0.6474,0.4161,0.5302,0.6211
+without trace,Exp-05_2026-12-24_17-54-11/D3,30,"B2 destination count",0.7306,0.2930,0.6116,0.6658,0.8175
+without trace,Exp-05_2026-12-24_17-54-11/D3,30,"B3 TTL forwarding only",0.9722,0.1719,0.7812,0.8663,0.9691
+without trace,Exp-05_2026-12-24_17-54-11/D3,30,"B4 concentration ratio (previous NetWolf)",0.9639,0.9404,0.3930,0.5583,0.1393
+without trace,Exp-05_2026-12-24_17-54-11/D3,30,"B5 isolation forest",0.7056,0.0456,0.9071,0.7938,0.9011
+without trace,Exp-05_2026-12-24_17-54-11/D4,30,"NetWolf v2",0.9778,0.0702,0.8980,0.9362,0.9827
+without trace,Exp-05_2026-12-24_17-54-11/D4,30,"B1 connection count",0.7472,0.6421,0.4236,0.5407,0.6318
+without trace,Exp-05_2026-12-24_17-54-11/D4,30,"B2 destination count",0.7500,0.2930,0.6178,0.6775,0.8341
+without trace,Exp-05_2026-12-24_17-54-11/D4,30,"B3 TTL forwarding only",0.9806,0.1754,0.7792,0.8684,0.9750
+without trace,Exp-05_2026-12-24_17-54-11/D4,30,"B4 concentration ratio (previous NetWolf)",0.9778,0.9509,0.3937,0.5614,0.1304
+without trace,Exp-05_2026-12-24_17-54-11/D4,30,"B5 isolation forest",0.7139,0.0456,0.9081,0.7994,0.9121
+without trace,Exp-05_2026-12-24_17-54-11/D5,30,"NetWolf v2",0.9778,0.0772,0.8889,0.9312,0.9786
+without trace,Exp-05_2026-12-24_17-54-11/D5,30,"B1 connection count",0.7444,0.6439,0.4220,0.5387,0.6300
+without trace,Exp-05_2026-12-24_17-54-11/D5,30,"B2 destination count",0.7444,0.2895,0.6189,0.6759,0.8261
+without trace,Exp-05_2026-12-24_17-54-11/D5,30,"B3 TTL forwarding only",0.9778,0.1737,0.7805,0.8681,0.9703
+without trace,Exp-05_2026-12-24_17-54-11/D5,30,"B4 concentration ratio (previous NetWolf)",0.9667,0.9509,0.3910,0.5568,0.1320
+without trace,Exp-05_2026-12-24_17-54-11/D5,30,"B5 isolation forest",0.7139,0.0456,0.9081,0.7994,0.9086
+without trace,Exp-05_2026-12-24_17-54-11/D6,30,"NetWolf v2",0.9750,0.0772,0.8886,0.9298,0.9770
+without trace,Exp-05_2026-12-24_17-54-11/D6,30,"B1 connection count",0.7417,0.6421,0.4218,0.5378,0.6272
+without trace,Exp-05_2026-12-24_17-54-11/D6,30,"B2 destination count",0.7528,0.2930,0.6187,0.6792,0.8309
+without trace,Exp-05_2026-12-24_17-54-11/D6,30,"B3 TTL forwarding only",0.9778,0.1737,0.7805,0.8681,0.9728
+without trace,Exp-05_2026-12-24_17-54-11/D6,30,"B4 concentration ratio (previous NetWolf)",0.9639,0.9404,0.3930,0.5583,0.1338
+without trace,Exp-05_2026-12-24_17-54-11/D6,30,"B5 isolation forest",0.7139,0.0456,0.9081,0.7994,0.9026
+without trace,Exp-05_2026-12-24_17-54-11/D7,30,"NetWolf v2",0.9750,0.0754,0.8909,0.9310,0.9773
+without trace,Exp-05_2026-12-24_17-54-11/D7,30,"B1 connection count",0.7361,0.6421,0.4200,0.5348,0.6282
+without trace,Exp-05_2026-12-24_17-54-11/D7,30,"B2 destination count",0.7583,0.2930,0.6205,0.6825,0.8356
+without trace,Exp-05_2026-12-24_17-54-11/D7,30,"B3 TTL forwarding only",0.9778,0.1737,0.7805,0.8681,0.9730
+without trace,Exp-05_2026-12-24_17-54-11/D7,30,"B4 concentration ratio (previous NetWolf)",0.9639,0.9404,0.3930,0.5583,0.1387
+without trace,Exp-05_2026-12-24_17-54-11/D7,30,"B5 isolation forest",0.7111,0.0456,0.9078,0.7975,0.9000
+without trace,Exp-05_2026-12-24_17-54-11/D8,30,"NetWolf v2",0.9750,0.0754,0.8909,0.9310,0.9753
+without trace,Exp-05_2026-12-24_17-54-11/D8,30,"B1 connection count",0.7333,0.6439,0.4184,0.5328,0.6294
+without trace,Exp-05_2026-12-24_17-54-11/D8,30,"B2 destination count",0.7389,0.2912,0.6157,0.6717,0.8224
+without trace,Exp-05_2026-12-24_17-54-11/D8,30,"B3 TTL forwarding only",0.9778,0.1737,0.7805,0.8681,0.9704
+without trace,Exp-05_2026-12-24_17-54-11/D8,30,"B4 concentration ratio (previous NetWolf)",0.9694,0.9579,0.3899,0.5562,0.1205
+without trace,Exp-05_2026-12-24_17-54-11/D8,30,"B5 isolation forest",0.7111,0.0456,0.9078,0.7975,0.9061
+without trace,Exp-06_2026-12-24_18-29-25/D1,30,"NetWolf v2",0.9694,0.0649,0.9041,0.9357,0.9779
+without trace,Exp-06_2026-12-24_18-29-25/D1,30,"B1 connection count",0.7139,0.6421,0.4125,0.5229,0.6224
+without trace,Exp-06_2026-12-24_18-29-25/D1,30,"B2 destination count",0.7444,0.2895,0.6189,0.6759,0.8246
+without trace,Exp-06_2026-12-24_18-29-25/D1,30,"B3 TTL forwarding only",0.9778,0.1719,0.7822,0.8691,0.9721
+without trace,Exp-06_2026-12-24_18-29-25/D1,30,"B4 concentration ratio (previous NetWolf)",0.9667,0.9474,0.3919,0.5577,0.1334
+without trace,Exp-06_2026-12-24_18-29-25/D1,30,"B5 isolation forest",0.6944,0.0439,0.9091,0.7874,0.9031
+without trace,Exp-06_2026-12-24_18-29-25/D3,30,"NetWolf v2",0.9694,0.0754,0.8903,0.9282,0.9755
+without trace,Exp-06_2026-12-24_18-29-25/D3,30,"B1 connection count",0.7333,0.6421,0.4190,0.5333,0.6286
+without trace,Exp-06_2026-12-24_18-29-25/D3,30,"B2 destination count",0.7500,0.2895,0.6207,0.6792,0.8286
+without trace,Exp-06_2026-12-24_18-29-25/D3,30,"B3 TTL forwarding only",0.9833,0.1702,0.7849,0.8730,0.9754
+without trace,Exp-06_2026-12-24_18-29-25/D3,30,"B4 concentration ratio (previous NetWolf)",0.9694,0.9544,0.3908,0.5571,0.1269
+without trace,Exp-06_2026-12-24_18-29-25/D3,30,"B5 isolation forest",0.7056,0.0439,0.9104,0.7950,0.9060
+without trace,Exp-06_2026-12-24_18-29-25/D4,30,"NetWolf v2",0.9639,0.0684,0.8990,0.9303,0.9770
+without trace,Exp-06_2026-12-24_18-29-25/D4,30,"B1 connection count",0.7333,0.6421,0.4190,0.5333,0.6284
+without trace,Exp-06_2026-12-24_18-29-25/D4,30,"B2 destination count",0.7500,0.2895,0.6207,0.6792,0.8279
+without trace,Exp-06_2026-12-24_18-29-25/D4,30,"B3 TTL forwarding only",0.9833,0.1702,0.7849,0.8730,0.9753
+without trace,Exp-06_2026-12-24_18-29-25/D4,30,"B4 concentration ratio (previous NetWolf)",0.9694,0.9544,0.3908,0.5571,0.1278
+without trace,Exp-06_2026-12-24_18-29-25/D4,30,"B5 isolation forest",0.7083,0.0439,0.9107,0.7969,0.9067
+without experiment,Exp-01_2026-11-22_13-27-33,28,"NetWolf v2",0.9639,0.1123,0.8443,0.9001,0.9726
+without experiment,Exp-01_2026-11-22_13-27-33,28,"B1 connection count",0.7583,0.7158,0.4009,0.5245,0.6363
+without experiment,Exp-01_2026-11-22_13-27-33,28,"B2 destination count",0.7611,0.3000,0.6157,0.6807,0.8240
+without experiment,Exp-01_2026-11-22_13-27-33,28,"B3 TTL forwarding only",0.9667,0.1825,0.7699,0.8571,0.9706
+without experiment,Exp-01_2026-11-22_13-27-33,28,"B4 concentration ratio (previous NetWolf)",0.9750,0.9491,0.3935,0.5607,0.1169
+without experiment,Exp-01_2026-11-22_13-27-33,28,"B5 isolation forest",0.7583,0.0561,0.8951,0.8211,0.9139
+without experiment,Exp-02_2026-11-22_14-42-32,28,"NetWolf v2",0.9639,0.1123,0.8443,0.9001,0.9706
+without experiment,Exp-02_2026-11-22_14-42-32,28,"B1 connection count",0.7667,0.7158,0.4035,0.5287,0.6418
+without experiment,Exp-02_2026-11-22_14-42-32,28,"B2 destination count",0.7583,0.2982,0.6163,0.6800,0.8252
+without experiment,Exp-02_2026-11-22_14-42-32,28,"B3 TTL forwarding only",0.9722,0.1825,0.7709,0.8600,0.9718
+without experiment,Exp-02_2026-11-22_14-42-32,28,"B4 concentration ratio (previous NetWolf)",0.9806,0.9579,0.3927,0.5608,0.1081
+without experiment,Exp-02_2026-11-22_14-42-32,28,"B5 isolation forest",0.7639,0.0579,0.8929,0.8234,0.9188
+without experiment,Exp-03_2026-11-22_17-06-29,25,"NetWolf v2",0.9472,0.0982,0.8589,0.9009,0.9658
+without experiment,Exp-03_2026-11-22_17-06-29,25,"B1 connection count",0.7389,0.6193,0.4297,0.5434,0.6038
+without experiment,Exp-03_2026-11-22_17-06-29,25,"B2 destination count",0.7333,0.3018,0.6055,0.6633,0.8219
+without experiment,Exp-03_2026-11-22_17-06-29,25,"B3 TTL forwarding only",0.9750,0.1491,0.8050,0.8819,0.9749
+without experiment,Exp-03_2026-11-22_17-06-29,25,"B4 concentration ratio (previous NetWolf)",0.9694,0.9526,0.3913,0.5575,0.1365
+without experiment,Exp-03_2026-11-22_17-06-29,25,"B5 isolation forest",0.7306,0.0456,0.9100,0.8105,0.9449
+without experiment,Exp-04_2026-12-24_17-14-23,23,"NetWolf v2",0.9694,0.0789,0.8858,0.9257,0.9770
+without experiment,Exp-04_2026-12-24_17-14-23,23,"B1 connection count",0.6444,0.3579,0.5321,0.5829,0.7342
+without experiment,Exp-04_2026-12-24_17-14-23,23,"B2 destination count",0.6889,0.3544,0.5511,0.6123,0.8206
+without experiment,Exp-04_2026-12-24_17-14-23,23,"B3 TTL forwarding only",0.9583,0.1737,0.7770,0.8582,0.9769
+without experiment,Exp-04_2026-12-24_17-14-23,23,"B4 concentration ratio (previous NetWolf)",0.9611,0.9456,0.3910,0.5558,0.1303
+without experiment,Exp-04_2026-12-24_17-14-23,23,"B5 isolation forest",0.6500,0.0316,0.9286,0.7647,0.9044
+without experiment,Exp-05_2026-12-24_17-54-11,23,"NetWolf v2",0.9750,0.1070,0.8519,0.9093,0.9723
+without experiment,Exp-05_2026-12-24_17-54-11,23,"B1 connection count",0.8000,0.7228,0.4114,0.5434,0.6424
+without experiment,Exp-05_2026-12-24_17-54-11,23,"B2 destination count",0.7639,0.0474,0.9106,0.8308,0.8428
+without experiment,Exp-05_2026-12-24_17-54-11,23,"B3 TTL forwarding only",0.9750,0.1789,0.7748,0.8635,0.9654
+without experiment,Exp-05_2026-12-24_17-54-11,23,"B4 concentration ratio (previous NetWolf)",0.9806,0.9509,0.3944,0.5625,0.1343
+without experiment,Exp-05_2026-12-24_17-54-11,23,"B5 isolation forest",0.7694,0.0509,0.9052,0.8318,0.9178
+without experiment,Exp-06_2026-12-24_18-29-25,28,"NetWolf v2",0.9583,0.1105,0.8456,0.8984,0.9653
+without experiment,Exp-06_2026-12-24_18-29-25,28,"B1 connection count",0.7667,0.6614,0.4227,0.5449,0.6342
+without experiment,Exp-06_2026-12-24_18-29-25,28,"B2 destination count",0.7667,0.3000,0.6174,0.6840,0.8340
+without experiment,Exp-06_2026-12-24_18-29-25,28,"B3 TTL forwarding only",0.9778,0.1789,0.7753,0.8649,0.9724
+without experiment,Exp-06_2026-12-24_18-29-25,28,"B4 concentration ratio (previous NetWolf)",0.9639,0.9491,0.3908,0.5561,0.1221
+without experiment,Exp-06_2026-12-24_18-29-25,28,"B5 isolation forest",0.7500,0.0491,0.9060,0.8207,0.9078
+only day,2026-11-22,12,"NetWolf v2",0.9861,0.0649,0.9056,0.9441,0.9847
+only day,2026-11-22,12,"B1 connection count",0.6833,0.5018,0.4624,0.5516,0.7545
+only day,2026-11-22,12,"B2 destination count",0.6194,0.0070,0.9824,0.7598,0.8700
+only day,2026-11-22,12,"B3 TTL forwarding only",0.9889,0.2000,0.7574,0.8578,0.9662
+only day,2026-11-22,12,"B4 concentration ratio (previous NetWolf)",0.9611,0.8789,0.4085,0.5733,0.1590
+only day,2026-11-22,12,"B5 isolation forest",0.6611,0.0333,0.9261,0.7715,0.8828
+only day,2026-12-24,19,"NetWolf v2",0.9444,0.1035,0.8521,0.8959,0.9610
+only day,2026-12-24,19,"B1 connection count",0.7806,0.7175,0.4072,0.5352,0.6220
+only day,2026-12-24,19,"B2 destination count",0.7667,0.3842,0.5576,0.6456,0.8169
+only day,2026-12-24,19,"B3 TTL forwarding only",0.9639,0.1456,0.8070,0.8785,0.9731
+only day,2026-12-24,19,"B4 concentration ratio (previous NetWolf)",0.9694,0.9649,0.3882,0.5544,0.1262
+only day,2026-12-24,19,"B5 isolation forest",0.7556,0.0649,0.8803,0.8132,0.9409
+without forwarding traces,Exp-03_2026-11-22_17-06-29/D4#2 + Exp-04_2026-12-24_17-14-23/D5,29,"NetWolf v2",0.9639,0.0281,0.9559,0.9599,0.9839
+without forwarding traces,Exp-03_2026-11-22_17-06-29/D4#2 + Exp-04_2026-12-24_17-14-23/D5,29,"B1 connection count",0.7611,0.6754,0.4158,0.5378,0.6523
+without forwarding traces,Exp-03_2026-11-22_17-06-29/D4#2 + Exp-04_2026-12-24_17-14-23/D5,29,"B2 destination count",0.7500,0.2842,0.6250,0.6818,0.8232
+without forwarding traces,Exp-03_2026-11-22_17-06-29/D4#2 + Exp-04_2026-12-24_17-14-23/D5,29,"B3 TTL forwarding only",0.9639,0.1561,0.7959,0.8719,0.9703
+without forwarding traces,Exp-03_2026-11-22_17-06-29/D4#2 + Exp-04_2026-12-24_17-14-23/D5,29,"B4 concentration ratio (previous NetWolf)",0.9639,0.9421,0.3925,0.5579,0.1430
+without forwarding traces,Exp-03_2026-11-22_17-06-29/D4#2 + Exp-04_2026-12-24_17-14-23/D5,29,"B5 isolation forest",0.7417,0.0474,0.9082,0.8165,0.9351

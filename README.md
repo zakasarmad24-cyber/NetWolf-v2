@@ -35,9 +35,9 @@ The tool needs no software on the users' phones and no extra radio hardware. It 
 
 In the relay form of the attack, the Evil Twin is itself a client of the legitimate access point. From the access point, the attack looks like a change in its own client population. NetWolf v2 looks for this order of events:
 
-1. **Crowd.** Two or more devices are connected and active. Two people are already enough: the attacker and one victim.
+1. **Crowd.** Two or more devices are connected and active. Two people are already enough: the attacker and one victim. Crowds of two or three are the least reliable case.
 2. **Collapse.** Within 150 seconds, the crowd vanishes. In small crowds, all devices but one disappear. In large crowds, at least 80% disappear.
-3. **Takeover.** Within 240 seconds after the collapse, one remaining device takes over the vanished devices. Either of two independent kinds of evidence confirms it:
+3. **Takeover.** Within 240 seconds after the collapse, one remaining device takes over the vanished devices. Either of two complementary kinds of evidence confirms it (they share part of their evidence):
    - **A. Aggregation.** The device carries the activity of several people (measured against the per-person baseline of the crowd and against its own usual activity), and a *new* fingerprint confirms it.
    - **B. Following the vanished devices.** The device forwards traffic, and the vanished devices are *found behind it*:
      - their **operating system** appears behind it for the first time, for example Apple connection starts behind an Android phone; or
@@ -145,6 +145,7 @@ Devices appear as **D1, D2, …** in all reports and CSV files. With masking on,
 
    Every scenario is replayed through **NetWolf's own decision code**, and through five baselines: a connection-count threshold, a destination-count threshold, forwarding (TTL) alone, the previous NetWolf concentration ratio, and an isolation forest.
 3. **Sensitivity** of the results to α, ρ, the crowd window and the flow idle time.
+4. **Dependence on the source data** (with `--bootstrap <n>`): 95% intervals from a cluster bootstrap over the source traces and over the experiments, every trace and every experiment left out once, each day alone, and natural churn with other session-length models.
 
 **Steps:**
 
@@ -154,21 +155,22 @@ Devices appear as **D1, D2, …** in all reports and CSV files. With masking on,
    type = attack      # or: normal
    relay = D2         # attack only: alias of the Evil Twin device
    ```
-   The attack times are read from the log itself: the relay's first forwarding, and the last packet each victim sent to the access point. They can also be given explicitly with `attack_start = …` and `last_victim_moved = …`.
+   The attack times are read from the log itself: the relay's first forwarding, and the last packet each victim sent to the access point. They can also be given explicitly with `attack_start = …` and `last_victim_moved = …`. Two more optional lines are `use = test` (its traces are used only for testing) and `left_before_attack = D4` (the log is also replayed without these devices).
 3. Run:
    ```powershell
    .\build-x64\bin\NetWolfV2Eval.exe "D:\NetWolf Experiments"
    ```
-   Options: `--out <folder>`, `--scale <x>` (number of scenarios), `--seed <n>`, `--no-sensitivity`.
+   Options: `--out <folder>`, `--scale <x>` (number of scenarios), `--seed <n>`, `--no-sensitivity`, `--bootstrap <n>` (confidence intervals; 200 in the paper), `--threads <n>`.
 
 The results are written to `evaluation_results\`:
 - **`evaluation_report.html`:** everything in one page.
 - **CSV files for the paper:**
-  - `real_experiments.csv`
+  - `real_experiments.csv`, `replay_of_real_logs.csv`
   - `table5_detection_results.csv`
   - `fig5a_roc_points.csv`
   - `fig5b_sensitivity.csv`
-  - `calibration_statistics.csv`
+  - `calibration_statistics.csv`, `source_traces.csv`
+  - `bootstrap_intervals.csv`, `bootstrap_replicates.csv`, `dependence_on_sources.csv`, `churn_models.csv` (with `--bootstrap`)
   - per-scenario and per-crowd-size results
 
 The run is deterministic: the same data and seed give the same numbers on every computer.

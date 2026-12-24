@@ -1,7 +1,7 @@
-method,TPR,FPR,precision,F1,AUC,median_delay_after_last_victim_s,p90_delay_s,median_delay_after_attack_start_s,false_alarms_per_device_hour,positives,negatives,TP,FP,wrong_device,threshold
-"NetWolf v2",0.861,0.049,0.917,0.888,0.925,35.0,44.1,84.5,0.0217,360,570,310,28,2,fixed rule
-"B1 connection count",0.683,0.502,0.462,0.552,0.755,7.3,227.9,66.7,0.2216,360,570,246,286,0,105.0000
-"B2 destination count",0.619,0.007,0.982,0.760,0.870,3.4,159.0,58.1,0.0031,360,570,223,4,0,20.0000
-"B3 TTL forwarding only",0.989,0.200,0.757,0.858,0.966,9.7,158.4,62.9,0.0883,360,570,356,114,0,95.0000
-"B4 concentration ratio (previous NetWolf)",0.961,0.879,0.409,0.573,0.159,-7.0,96.0,33.4,0.3882,360,570,346,501,0,0.2000
-"B5 isolation forest",0.533,0.004,0.990,0.693,0.846,25.0,242.1,94.1,0.0015,360,570,192,2,0,0.7924
+method,TPR,FPR,precision,F1,AUC,median_delay_after_last_victim_s,p90_delay_s,median_delay_after_attack_start_s,false_alarms_per_device_hour,positives,negatives,TP,FP,wrong_device,threshold,attacks_with_other_or_early_alert,precision_counting_them_as_FP,F1_counting_them_as_FP
+"NetWolf v2",0.981,0.089,0.874,0.924,0.975,32.3,44.4,79.9,0.0442,360,570,353,51,0,fixed rule,19,0.835,0.902
+"B1 connection count",0.761,0.667,0.419,0.540,0.646,7.7,177.7,60.9,0.3294,360,570,274,380,5,105.0000,214,0.316,0.446
+"B2 destination count",0.731,0.267,0.634,0.679,0.815,-0.3,139.6,47.8,0.1318,360,570,263,152,3,20.0000,87,0.524,0.610
+"B3 TTL forwarding only",0.969,0.174,0.779,0.864,0.966,7.5,151.2,56.1,0.0858,360,570,349,99,0,95.0000,0,0.779,0.864
+"B4 concentration ratio (previous NetWolf)",0.956,0.944,0.390,0.554,0.130,-9.9,83.1,30.8,0.4664,360,570,344,538,3,0.2000,327,0.285,0.438
+"B5 isolation forest",0.731,0.053,0.898,0.806,0.899,13.4,165.7,68.5,0.0260,360,570,263,30,0,0.7875,0,0.898,0.806

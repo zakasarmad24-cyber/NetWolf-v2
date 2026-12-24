@@ -1,0 +1,106 @@
+time,elapsed_s,event,details
+2026-12-24 17:54:11.684,0.0,log_started,Experiment log started
+2026-12-24 17:54:11.690,0.0,evil_twin,Packet capture restarted: Evil Twin memory restarted.
+2026-12-24 17:58:04.200,232.5,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 17:58:17.458,245.8,device_joined,D2 (Android) state Normal
+2026-12-24 17:58:34.799,263.1,device_joined,D3 (Android) state Normal
+2026-12-24 17:58:34.799,263.1,device_joined,D4 (Android) state Normal
+2026-12-24 17:58:35.820,264.1,state_changed,D3: Normal -> Heavy
+2026-12-24 17:58:39.913,268.2,state_changed,D3: Heavy -> Normal
+2026-12-24 17:58:49.101,277.4,device_joined,D5 (Windows) state Normal
+2026-12-24 17:58:50.125,278.4,state_changed,D5: Normal -> Heavy
+2026-12-24 17:58:55.241,283.6,state_changed,D5: Heavy -> Normal
+2026-12-24 17:59:01.383,289.7,device_left,D1 (was Normal)
+2026-12-24 17:59:17.715,306.0,device_joined,D6 (Apple (by name)) state Normal
+2026-12-24 17:59:19.752,308.1,device_left,D4 (was Normal)
+2026-12-24 17:59:21.790,310.1,device_joined,D7 (Apple iPhone (iOS)) state Normal
+2026-12-24 17:59:23.841,312.2,state_changed,D7: Normal -> Heavy
+2026-12-24 17:59:31.994,320.3,state_changed,D6: Normal -> Heavy
+2026-12-24 17:59:34.037,322.4,state_changed,D7: Heavy -> Normal
+2026-12-24 17:59:43.224,331.5,device_joined,D8 (Windows) state Normal
+2026-12-24 18:00:15.837,364.2,state_changed,D6: Heavy -> Normal
+2026-12-24 18:00:19.912,368.2,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:00:23.988,372.3,state_changed,D1: Normal -> Heavy
+2026-12-24 18:00:29.102,377.4,state_changed,D6: Normal -> Heavy
+2026-12-24 18:00:33.169,381.5,state_changed,D6: Heavy -> Normal
+2026-12-24 18:00:37.240,385.6,state_changed,D6: Normal -> Heavy
+2026-12-24 18:00:38.257,386.6,state_changed,D2: Normal -> Heavy
+2026-12-24 18:00:41.309,389.6,state_changed,D6: Heavy -> Normal
+2026-12-24 18:00:55.644,404.0,state_changed,D1: Heavy -> Normal
+2026-12-24 18:01:06.880,415.2,state_changed,D3: Normal -> Heavy
+2026-12-24 18:01:11.985,420.3,state_changed,D3: Heavy -> Normal
+2026-12-24 18:01:27.372,435.7,state_changed,D2: Heavy -> Normal
+2026-12-24 18:02:30.675,499.0,device_left,D7 (was Normal)
+2026-12-24 18:02:34.751,503.1,device_joined,D4 (type unknown) state Normal
+2026-12-24 18:02:48.031,516.3,device_left,D4 (was Normal)
+2026-12-24 18:02:52.113,520.4,device_joined,D4 (type unknown) state Normal
+2026-12-24 18:02:56.203,524.5,device_left,D4 (was Normal)
+2026-12-24 18:03:07.421,535.7,state_changed,D3: Normal -> Heavy
+2026-12-24 18:03:08.449,536.8,device_joined,D4 (type unknown) state Normal
+2026-12-24 18:03:13.553,541.9,device_left,D4 (was Normal)
+2026-12-24 18:03:46.225,574.5,device_joined,D7 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:03:51.338,579.7,device_left,D7 (was Normal)
+2026-12-24 18:05:20.270,668.6,device_joined,D7 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:05:42.705,691.0,device_left,D7 (was Normal)
+2026-12-24 18:06:02.132,710.4,device_joined,D7 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:06:18.494,726.8,state_changed,D3: Heavy -> Normal
+2026-12-24 18:06:54.241,762.6,state_changed,D3: Normal -> Heavy
+2026-12-24 18:06:58.323,766.6,device_left,D7 (was Normal)
+2026-12-24 18:06:59.347,767.7,state_changed,D3: Heavy -> Normal
+2026-12-24 18:07:37.977,806.3,device_joined,D7 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:08:10.579,838.9,state_changed,D8: Normal -> Heavy
+2026-12-24 18:08:10.579,838.9,forwarding_detected,D8 forwards traffic of other devices
+2026-12-24 18:08:12.621,840.9,device_left,D1 (was Normal)
+2026-12-24 18:08:14.661,843.0,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:08:21.814,850.1,device_left,D1 (was Normal)
+2026-12-24 18:08:25.900,854.2,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:08:28.962,857.3,device_left,D6 (was Normal)
+2026-12-24 18:08:35.095,863.4,device_left,D1 (was Normal)
+2026-12-24 18:08:38.161,866.5,device_left,D2 (was Normal)
+2026-12-24 18:08:40.213,868.5,device_left,D7 (was Normal)
+2026-12-24 18:08:48.387,876.7,device_joined,D7 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:08:52.475,880.8,device_left,D5 (was Normal)
+2026-12-24 18:08:58.617,886.9,device_left,D3 (was Normal)
+2026-12-24 18:08:59.634,887.9,device_joined,D5 (Windows) state Normal
+2026-12-24 18:09:02.696,891.0,device_left,D7 (was Normal)
+2026-12-24 18:09:06.784,895.1,device_joined,D7 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:09:11.884,900.2,device_left,D7 (was Normal)
+2026-12-24 18:09:13.927,902.2,state_changed,D8: Heavy -> Redflag
+2026-12-24 18:09:13.927,902.2,device_left,D5 (was Normal)
+2026-12-24 18:09:13.927,902.2,evil_twin,"COLLAPSE: 6 of 7 devices vanished within 150 s; 1 remain. Baseline per person: 3.0 destinations, 4.0 connections."
+2026-12-24 18:09:13.927,902.2,evil_twin,"ALERT: Evil Twin suspect D8 (D8). (1) Crowd: 7 devices were connected (2 Android, 1 Apple (iOS / macOS), 2 Apple D6 (iOS), 1 Windows vanished). (2) Collapse: 6 of 7 vanished 0 s ago. (3) Takeover by D8: vanished devices found behind it: D5 (43 Windows connection starts appeared behind it; 5 of its 6 own destinations appeared here), D6 (20 Apple connection starts appeared behind it), D2 (15 Android/Linux connection starts appeared behind it), D3 (15 Android/Linux connection starts appeared behind it), D6 (20 Apple connection starts appeared behind it), D1 (20 Apple connection starts appeared behind it); it carries ~6.6 people's activity (12 destinations vs 3.0 per person; 33 connections vs 4.0 per person). Fingerprints: forwards traffic of other devices (78 connections with decreased TTL, 78 since the crowd peak) from Windows, Apple, Android/Linux; 17% of its destinations are new for it and were used by the vanished devices."
+2026-12-24 18:09:18.019,906.3,device_joined,D5 (Windows) state Normal
+2026-12-24 18:09:23.127,911.4,device_left,D5 (was Normal)
+2026-12-24 18:09:25.170,913.5,device_joined,D7 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:09:30.283,918.6,device_left,D7 (was Normal)
+2026-12-24 18:09:37.438,925.8,device_joined,D5 (Windows) state Normal
+2026-12-24 18:09:42.535,930.9,device_left,D5 (was Normal)
+2026-12-24 18:11:03.191,1011.5,device_joined,D7 (type unknown) state Normal
+2026-12-24 18:11:14.411,1022.7,device_left,D7 (was Normal)
+2026-12-24 18:11:16.446,1024.8,device_joined,D7 (type unknown) state Normal
+2026-12-24 18:11:21.554,1029.9,device_left,D7 (was Normal)
+2026-12-24 18:11:29.726,1038.0,device_joined,D7 (type unknown) state Normal
+2026-12-24 18:11:34.831,1043.1,device_left,D7 (was Normal)
+2026-12-24 18:11:56.309,1064.6,device_joined,D7 (type unknown) state Normal
+2026-12-24 18:12:01.412,1069.7,device_left,D7 (was Normal)
+2026-12-24 18:13:16.932,1145.2,evil_twin,"COLLAPSE: 1 of 2 devices vanished within 133 s; 1 remain. Baseline per person: 3.0 destinations, 4.0 connections."
+2026-12-24 18:13:53.666,1182.0,device_joined,D3 (type unknown) state Normal
+2026-12-24 18:13:58.770,1187.1,device_left,D3 (was Normal)
+2026-12-24 18:14:22.209,1210.5,device_joined,D1 (Detecting...) state Normal
+2026-12-24 18:14:52.844,1241.2,device_joined,D3 (Android) state Normal
+2026-12-24 18:14:53.867,1242.2,state_changed,D3: Normal -> Heavy
+2026-12-24 18:14:57.949,1246.3,state_changed,D3: Heavy -> Normal
+2026-12-24 18:15:12.226,1260.5,device_left,D1 (was Normal)
+2026-12-24 18:15:36.774,1285.1,device_joined,D2 (Android) state Normal
+2026-12-24 18:16:11.503,1319.8,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:16:41.112,1349.4,device_joined,D7 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:16:52.321,1360.6,device_joined,D4 (Android) state Normal
+2026-12-24 18:16:59.470,1367.8,state_changed,D3: Normal -> Heavy
+2026-12-24 18:17:04.575,1372.9,state_changed,D3: Heavy -> Normal
+2026-12-24 18:17:05.597,1373.9,device_left,D1 (was Normal)
+2026-12-24 18:17:10.699,1379.0,device_joined,D1 (Apple (iOS / macOS)) state Normal
+2026-12-24 18:17:27.011,1395.3,device_joined,D6 (Apple iPhone (iOS)) state Normal
+2026-12-24 18:17:38.269,1406.6,device_left,D7 (was Normal)
+2026-12-24 18:17:38.269,1406.6,device_left,D4 (was Normal)
+2026-12-24 18:18:17.079,1445.4,device_left,D6 (was Normal)
+2026-12-24 18:18:21.824,1450.1,log_stopped,Experiment log stopped

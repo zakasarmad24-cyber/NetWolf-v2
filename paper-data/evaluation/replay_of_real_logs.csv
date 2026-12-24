@@ -1,0 +1,8 @@
+experiment,devices_left_out,crowd_peak,collapses_before_attack,alerted_devices,relay,alert_after_attack_start_s,logged_alert_after_attack_start_s,vanished_devices_found_behind
+Exp-01_2026-11-22_13-27-33,,3,0,D2,D2,48.9,48.9,2
+Exp-02_2026-11-22_14-42-32,,3,0,,,,,
+Exp-03_2026-11-22_17-06-29,,6,0,D4,D4,74.4,74.4,3
+Exp-04_2026-12-24_17-14-23,,8,1,D5,D5,85.8,85.8,3
+Exp-05_2026-12-24_17-54-11,,7,0,D8,D8,90.0,90.0,6
+Exp-06_2026-12-24_18-29-25,,3,1,D3,D3,70.6,70.6,2
+Exp-06_2026-12-24_18-29-25,D2 D4,2,1,D3,D3,70.6,70.6,1
