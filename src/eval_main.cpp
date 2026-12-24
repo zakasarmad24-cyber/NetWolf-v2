@@ -815,7 +815,10 @@ namespace ev {
                     for (int i = 0; i < n; ++i)
                     {
                         if (i == keep) continue;
-                        sc.actors[static_cast<size_t>(i)].leave = sc.t0 + rng.uni(0.0, migration) + linger(rng);
+                        // One random draw per statement: inside one expression the
+                        // order of the calls depends on the compiler.
+                        const double moved = rng.uni(0.0, migration);
+                        sc.actors[static_cast<size_t>(i)].leave = sc.t0 + moved + linger(rng);
                     }
                 };
 
@@ -868,7 +871,10 @@ namespace ev {
                         const size_t size = 2 + static_cast<size_t>(rng.below(3));
                         const double left = rng.expo(sc.churnMean);
                         for (size_t k = 0; k < size && i < sc.actors.size(); ++k, ++i)
-                            sc.actors[i].leave = 30.0 + left + rng.uni(0.0, 30.0) + linger(rng);
+                        {
+                            const double later = rng.uni(0.0, 30.0);
+                            sc.actors[i].leave = 30.0 + left + later + linger(rng);
+                        }
                     }
 
                     // Groups of three on average keep the mean crowd size.
@@ -882,7 +888,8 @@ namespace ev {
                         {
                             Actor a = crowdActor(rng);
                             a.join = when + rng.uni(0.0, 30.0);
-                            a.leave = when + 30.0 + left + rng.uni(0.0, 30.0) + linger(rng);
+                            const double later = rng.uni(0.0, 30.0);
+                            a.leave = when + 30.0 + left + later + linger(rng);
                             sc.actors.push_back(a);
                         }
                         when += rng.expo(1.0 / groupRate);
@@ -893,7 +900,11 @@ namespace ev {
                 const bool pareto = gen.churn == GenSettings::Pareto;
                 auto stay = [&]() { return pareto ? rng.pareto(sc.churnMean) : rng.expo(sc.churnMean); };
 
-                for (auto& a : sc.actors) a.leave = a.join + stay() + linger(rng);
+                for (auto& a : sc.actors)
+                {
+                    const double length = stay();
+                    a.leave = a.join + length + linger(rng);
+                }
 
                 // Poisson arrivals keep the mean crowd size.
                 const double rate = n / sc.churnMean;
@@ -902,7 +913,8 @@ namespace ev {
                 {
                     Actor a = crowdActor(rng);
                     a.join = t;
-                    a.leave = t + stay() + linger(rng);
+                    const double length = stay();
+                    a.leave = t + length + linger(rng);
                     sc.actors.push_back(a);
                     t += rng.expo(1.0 / rate);
                 }
@@ -917,7 +929,10 @@ namespace ev {
                 for (int i = 0; i < n; ++i) order[static_cast<size_t>(i)] = i;
                 for (int i = n - 1; i > 0; --i) std::swap(order[static_cast<size_t>(i)], order[static_cast<size_t>(rng.below(i + 1))]);
                 for (int k = 0; k < leaving; ++k)
-                    sc.actors[static_cast<size_t>(order[static_cast<size_t>(k)])].leave = sc.t0 + rng.uni(0.0, migration) + linger(rng);
+                {
+                    const double moved = rng.uni(0.0, migration);
+                    sc.actors[static_cast<size_t>(order[static_cast<size_t>(k)])].leave = sc.t0 + moved + linger(rng);
+                }
                 break;
             }
 

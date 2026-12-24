@@ -28,3 +28,4 @@ The traces of 22 November are split into calibration and test halves. The traces
 Correction (December 2026): earlier results used the first device type found in a log, which is often
 "Detecting...", so the operating system of 9 of the 12 devices was lost in the simulated attacks. The evaluation
 program now uses the first type that names an operating system. NetWolf v2 itself was not affected.
+The random draws of the simulated scenarios now also have a fixed order, so every compiler gives the same numbers.
